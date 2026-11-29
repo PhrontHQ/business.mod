@@ -8,6 +8,7 @@
                 {"@": "employmentType"},
                 {"@": "employmentPosition"},
                 {"@": "employee"},
+                {"@": "role"},                
                 {"@": "b2cCustomerRelationships"},
                 {"@": "achievementsDetails"},
                 {"@": "respondentQuestionnaires"}

@@ -17,6 +17,18 @@ exports.EmploymentPositionStaffing = PartyPartyRelationship.specialize(/** @lend
     },
     employee: {
         value: undefined
-    }
+    },
+    role: {
+        value: undefined
+    },    
+    b2cCustomerRelationships: {
+        value: undefined
+    },
+    achievementsDetails: {
+        value: undefined
+    },
+    respondentQuestionnaires: {
+        value: undefined
+    },
 
 });
