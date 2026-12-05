@@ -24,6 +24,6 @@
         "object": "./pillar"
     },
     "OrganizationDescriptor": {
-        "object": "business.mod/data/model/party/organization.mjson"
+        "object": "./organization.mjson"
     }
 }

@@ -28,7 +28,7 @@
         "object": "./relationship-supplier-assignment"
     },
     "RelationshipRoleAssignmentDescriptor": {
-        "object": "./relationship-role-assignment.mjson"
+        "object": "mod/data/model/party/relationship-role-assignment.mjson"
     },
     "OrderDescriptor": {
         "object": "../order.mjson"

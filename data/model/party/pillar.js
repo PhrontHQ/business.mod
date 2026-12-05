@@ -1,4 +1,4 @@
-const { Organization } = require("business.mod/data/model/party/organization");
+const { Organization } = require("./organization");
 
 /**
  * A governed focus area of a control center. Structure only: owner, delegates
