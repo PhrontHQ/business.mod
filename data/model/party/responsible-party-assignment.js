@@ -1,5 +1,5 @@
 const { Montage } = require("mod/core/core");
-const { RelationshipRoleAssignment } = require("./relationship-role-assignment");
+const { RelationshipRoleAssignment } = require("mod/data/model/party/relationship-role-assignment");
 
 /**
  * Assignment to a "Financially responsible" role, ranked (who pays first),

@@ -31,7 +31,7 @@
         "object": "./responsible-party-assignment"
     },
     "RelationshipRoleAssignmentDescriptor": {
-        "object": "./relationship-role-assignment.mjson"
+        "object": "mod/data/model/party/relationship-role-assignment.mjson"
     },
     "customerWantsSMSReminders": {
         "prototype": "mod/core/meta/property-descriptor",
