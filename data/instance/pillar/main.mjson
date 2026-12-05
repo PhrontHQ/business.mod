@@ -1,0 +1,185 @@
+{
+    "root": {
+        "value": {
+            "pillar": {"@": "pillar"},
+            "safety": {"@": "safety"},
+            "quality": {"@": "quality"},
+            "delivery": {"@": "delivery"},
+            "cost": {"@": "cost"},
+            "people": {"@": "people"},
+            "maintenance": {"@": "maintenance"},
+            "environment": {"@": "environment"}
+        }
+    },
+    "performance_indicators": {
+        "object": "data/instance/performance-indicator/main.mjson"
+    },
+    "pillar": {
+        "prototype": "data/model/party/pillar",
+        "values": {
+            "uniqueId": "01a24336-2ad2-77cd-b6c4-55934a7c161a",
+            "name": "Pillar",
+            "isType": true
+        }
+    },
+    "safety": {
+        "prototype": "data/model/party/pillar",
+        "values": {
+            "uniqueId": "01a24336-2ad3-7987-8421-e7565fcde269",
+            "name": "Safety",
+            "aliases": [
+                "S"
+            ],
+            "isType": true,
+            "type": {"@": "pillar"},
+            "keyPerformanceIndicators": [
+                {"@": "safety_dartCases"},
+                {"@": "safety_ltc"},
+                {"@": "safety_nearMiss"}
+            ]
+        }
+    },
+    "safety_dartCases": {
+        "prototype": "mod/data/model/party/party-performance-indicator",
+        "values": {
+            "uniqueId": "01a24375-2874-7518-9980-150c321c4def",
+            "performanceIndicator": {"=": "@performance_indicators.dartCases"},
+            "order": "a0",
+            "visibility": true
+        }
+    },
+    "safety_ltc": {
+        "prototype": "mod/data/model/party/party-performance-indicator",
+        "values": {
+            "uniqueId": "01a24375-2875-7b39-9921-283a3b7e904a",
+            "performanceIndicator": {"=": "@performance_indicators.ltc"},
+            "order": "a3",
+            "visibility": true
+        }
+    },
+    "safety_nearMiss": {
+        "prototype": "mod/data/model/party/party-performance-indicator",
+        "values": {
+            "uniqueId": "01a24375-2876-76cf-b0c0-b1038723b357",
+            "performanceIndicator": {"=": "@performance_indicators.nearMiss"},
+            "order": "a5",
+            "visibility": true
+        }
+    },
+    "quality": {
+        "prototype": "data/model/party/pillar",
+        "values": {
+            "uniqueId": "01a24336-2ad4-7098-8259-d44d4f90f97c",
+            "name": "Quality",
+            "aliases": [
+                "Q"
+            ],
+            "isType": true,
+            "type": {"@": "pillar"}
+        }
+    },
+    "delivery": {
+        "prototype": "data/model/party/pillar",
+        "values": {
+            "uniqueId": "01a24336-2ad5-7878-8722-b70c39bf1777",
+            "name": "Delivery",
+            "aliases": [
+                "D"
+            ],
+            "isType": true,
+            "type": {"@": "pillar"}
+        }
+    },
+    "cost": {
+        "prototype": "data/model/party/pillar",
+        "values": {
+            "uniqueId": "01a24336-2ad6-7a5b-bdb2-1082ebaea5e2",
+            "name": "Cost",
+            "aliases": [
+                "C"
+            ],
+            "isType": true,
+            "type": {"@": "pillar"},
+            "keyPerformanceIndicators": [
+                {"@": "cost_costRecoveries"}
+            ]
+        }
+    },
+    "cost_costRecoveries": {
+        "prototype": "mod/data/model/party/party-performance-indicator",
+        "values": {
+            "uniqueId": "01a24375-2877-7f3b-a834-1a5c987ddeba",
+            "performanceIndicator": {"=": "@performance_indicators.costRecoveries"},
+            "order": "a0",
+            "visibility": true
+        }
+    },
+    "people": {
+        "prototype": "data/model/party/pillar",
+        "values": {
+            "uniqueId": "01a24336-2ad7-7fb8-a9ee-406c5df29946",
+            "name": "People",
+            "aliases": [
+                "P"
+            ],
+            "isType": true,
+            "type": {"@": "pillar"},
+            "keyPerformanceIndicators": [
+                {"@": "people_awol"},
+                {"@": "people_excusedabsence"},
+                {"@": "people_vacation"}
+            ]
+        }
+    },
+    "people_awol": {
+        "prototype": "mod/data/model/party/party-performance-indicator",
+        "values": {
+            "uniqueId": "01a24375-2878-7301-bc0a-4bbe750da8bc",
+            "performanceIndicator": {"=": "@performance_indicators.awol"},
+            "order": "a0",
+            "visibility": true
+        }
+    },
+    "people_excusedabsence": {
+        "prototype": "mod/data/model/party/party-performance-indicator",
+        "values": {
+            "uniqueId": "01a24375-2879-7337-a26b-5f0ea111d81e",
+            "performanceIndicator": {"=": "@performance_indicators.excusedabsence"},
+            "order": "a1",
+            "visibility": false
+        }
+    },
+    "people_vacation": {
+        "prototype": "mod/data/model/party/party-performance-indicator",
+        "values": {
+            "uniqueId": "01a24375-287a-7a24-b6fa-1e6c43cd4920",
+            "performanceIndicator": {"=": "@performance_indicators.vacation"},
+            "order": "a4",
+            "visibility": true
+        }
+    },
+    "maintenance": {
+        "prototype": "data/model/party/pillar",
+        "values": {
+            "uniqueId": "01a24336-2ad8-7f75-8c11-1c49d87e3dc9",
+            "name": "Maintenance",
+            "aliases": [
+                "M"
+            ],
+            "isType": true,
+            "type": {"@": "pillar"}
+        }
+    },
+    "environment": {
+        "prototype": "data/model/party/pillar",
+        "values": {
+            "uniqueId": "01a24336-2ad9-7bd6-84ea-fe5a9ea516ca",
+            "name": "Environment",
+            "aliases": [
+                "E"
+            ],
+            "isType": true,
+            "type": {"@": "pillar"}
+        }
+    }
+}
