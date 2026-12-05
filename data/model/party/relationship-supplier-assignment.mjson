@@ -1,0 +1,49 @@
+{
+    "root": {
+        "prototype": "mod/core/meta/module-object-descriptor",
+        "values": {
+            "name": "RelationshipSupplierAssignment",
+            "description": "An assignment to the Supplier role of a customer\u2013supplier relationship, holding the orders placed with that supplier for the assignment's period.",
+            "propertyDescriptors": [
+                {
+                    "@": "orders"
+                }
+            ],
+            "objectDescriptorModule": {
+                "%": "./relationship-supplier-assignment.mjson"
+            },
+            "exportName": "RelationshipSupplierAssignment",
+            "module": {
+                "%": "./relationship-supplier-assignment"
+            },
+            "object": {
+                "@": "RelationshipSupplierAssignmentPrototype"
+            },
+            "parent": {
+                "@": "RelationshipRoleAssignmentDescriptor"
+            }
+        }
+    },
+    "RelationshipSupplierAssignmentPrototype": {
+        "object": "./relationship-supplier-assignment"
+    },
+    "RelationshipRoleAssignmentDescriptor": {
+        "object": "./relationship-role-assignment.mjson"
+    },
+    "OrderDescriptor": {
+        "object": "../order.mjson"
+    },
+    "orders": {
+        "prototype": "mod/core/meta/property-descriptor",
+        "values": {
+            "name": "orders",
+            "valueType": "array",
+            "cardinality": -1,
+            "valueDescriptor": {
+                "@": "OrderDescriptor"
+            },
+            "inversePropertyName": "supplierAssignment",
+            "description": "Orders placed with this supplier. They stay with this assignment if the relationship's supplier changes. Requires Order.supplierAssignment (name illustrative in proposal 5)."
+        }
+    }
+}

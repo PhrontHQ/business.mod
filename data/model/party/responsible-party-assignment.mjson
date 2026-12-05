@@ -1,0 +1,50 @@
+{
+    "root": {
+        "prototype": "mod/core/meta/module-object-descriptor",
+        "values": {
+            "name": "ResponsiblePartyAssignment",
+            "description": "An assignment to a 'Financially responsible' role, with the assignee's reminder preferences. Replaces B2CCustomerSupplierResponsibleParty. The role is data (relationshipRole), restricted to this class through RelationshipRole.assignmentDescriptor.",
+            "propertyDescriptors": [
+                {
+                    "@": "customerWantsSMSReminders"
+                },
+                {
+                    "@": "customerWantsEmailReminders"
+                }
+            ],
+            "objectDescriptorModule": {
+                "%": "./responsible-party-assignment.mjson"
+            },
+            "exportName": "ResponsiblePartyAssignment",
+            "module": {
+                "%": "./responsible-party-assignment"
+            },
+            "object": {
+                "@": "ResponsiblePartyAssignmentPrototype"
+            },
+            "parent": {
+                "@": "RelationshipRoleAssignmentDescriptor"
+            }
+        }
+    },
+    "ResponsiblePartyAssignmentPrototype": {
+        "object": "./responsible-party-assignment"
+    },
+    "RelationshipRoleAssignmentDescriptor": {
+        "object": "./relationship-role-assignment.mjson"
+    },
+    "customerWantsSMSReminders": {
+        "prototype": "mod/core/meta/property-descriptor",
+        "values": {
+            "name": "customerWantsSMSReminders",
+            "valueType": "boolean"
+        }
+    },
+    "customerWantsEmailReminders": {
+        "prototype": "mod/core/meta/property-descriptor",
+        "values": {
+            "name": "customerWantsEmailReminders",
+            "valueType": "boolean"
+        }
+    }
+}

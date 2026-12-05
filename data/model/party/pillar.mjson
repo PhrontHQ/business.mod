@@ -1,0 +1,29 @@
+{
+    "root": {
+        "prototype": "mod/core/meta/module-object-descriptor",
+        "values": {
+            "name": "Pillar",
+            "description": "A governed focus area of a control center (Safety, Quality, Environment, Delivery...): an organization of responsible people, with an owner and delegates through RelationshipRoles on the Pillar prototype ('Pillar Owner' 1..1, 'Pillar Delegate' 0..*), and an ordered board of KPIs (Party.keyPerformanceIndicators, each a PartyPerformanceIndicator with its own target, success and warning criteria). Membership in its control center is ordinary org parentage. Pillar prototypes seed role pairs and default KPI sets.",
+            "propertyDescriptors": [],
+            "objectDescriptorModule": {
+                "%": "./pillar.mjson"
+            },
+            "exportName": "Pillar",
+            "module": {
+                "%": "./pillar"
+            },
+            "object": {
+                "@": "PillarPrototype"
+            },
+            "parent": {
+                "@": "OrganizationDescriptor"
+            }
+        }
+    },
+    "PillarPrototype": {
+        "object": "./pillar"
+    },
+    "OrganizationDescriptor": {
+        "object": "business.mod/data/model/party/organization.mjson"
+    }
+}

@@ -1,0 +1,137 @@
+{
+    "root": {
+        "value": {
+            "dartCases": {
+                "@": "dartCases"
+            },
+            "ltc": {
+                "@": "ltc"
+            },
+            "totalHoursWorked": {
+                "@": "totalHoursWorked"
+            },
+            "ltcr": {
+                "@": "ltcr"
+            },
+            "rolling12MonthLtcr": {
+                "@": "rolling12MonthLtcr"
+            },
+            "oar": {
+                "@": "oar"
+            },
+            "dartRate": {
+                "@": "dartRate"
+            },
+            "nearMiss": {
+                "@": "nearMiss"
+            },
+            "costRecoveries": {
+                "@": "costRecoveries"
+            },
+            "awol": {
+                "@": "awol"
+            },
+            "excusedabsence": {
+                "@": "excusedabsence"
+            },
+            "vacation": {
+                "@": "vacation"
+            }
+        }
+    },
+    "dartCases": {
+        "prototype": "mod/data/model/performance-indicator",
+        "values": {
+            "uniqueId": "01a23a5a-737d-7a85-9db3-fb72bfbdcc18",
+            "name": "DART Cases",
+            "description": "Number of work-related cases that generate one or more days away from work and/or the issuance of medical restriction(s) beyond the day of injury and prevent the employee from performing their original duties/job for at least one full working day."
+        }
+    },
+    "ltc": {
+        "prototype": "mod/data/model/performance-indicator",
+        "values": {
+            "uniqueId": "01a23a5a-737e-709d-8cd3-7a3ca30a019b",
+            "name": "Lost Time Cases (LTC)",
+            "description": "Number of work-related injuries or illnesses that resulted in one or more full scheduled shifts or working days (after the date of injury) that the worker was unable to work, where this absence was authorized by the workplace's medical department or representative, either as the result of evaluation or receipt of formal certification by a recognized external medical provider."
+        }
+    },
+    "totalHoursWorked": {
+        "prototype": "mod/data/model/performance-indicator",
+        "values": {
+            "uniqueId": "01a23ad6-7e28-7b14-9a59-86c7f01cf234",
+            "name": "Total Hours Worked",
+            "description": "This number is the total hours worked by employees for the facility during a given time period. Total Hours Worked are calculated using total Salaried Hours Worked + Hourly Hours Worked (including any overtime hours worked) and includes hours worked by supplemental employees. Where agency employees are included in injury numbers, agency hours worked must also be included."
+        }
+    },
+    "ltcr": {
+        "prototype": "mod/data/model/performance-indicator",
+        "values": {
+            "uniqueId": "01a23ad6-7e29-771f-87d9-06ba95a79c0a",
+            "name": "Lost Time Case Rate (LTCR)",
+            "description": "The number of cases where one or more working days is lost due to work-related injury/illness per 200,000 hours worked."
+        }
+    },
+    "rolling12MonthLtcr": {
+        "prototype": "mod/data/model/performance-indicator",
+        "values": {
+            "uniqueId": "01a23ad6-7e2a-713f-b97c-14f1c1ec8d7f",
+            "name": "Rolling 12 Month Lost Time Case Rate (LTCR)",
+            "description": "The number of lost time cases over the past 12 months per 200,000 hours worked over the same 12 months."
+        }
+    },
+    "oar": {
+        "prototype": "mod/data/model/performance-indicator",
+        "values": {
+            "uniqueId": "01a23ad6-7e2b-71bb-a045-cae9ecb2687a",
+            "name": "Occupational Absence Rate (OAR)",
+            "description": "All working days lost in the current month due to any work-related injury or illness per 200,000 hours worked. This rate includes all injuries or illnesses with lost working days, regardless of the month or year recorded and will be reported in a Year-To-Date basis."
+        }
+    },
+    "dartRate": {
+        "prototype": "mod/data/model/performance-indicator",
+        "values": {
+            "uniqueId": "01a23ad6-7e2c-778e-aa48-5ee977138c94",
+            "name": "Days Away and Restricted Time Rate (DART)",
+            "description": "All cases with lost time and / or restrictions per 200,000 hours worked."
+        }
+    },
+    "nearMiss": {
+        "prototype": "mod/data/model/performance-indicator",
+        "values": {
+            "uniqueId": "01a23a5a-737f-7b2e-9cae-4462f451b8f8",
+            "name": "Near Misses",
+            "description": "Number of unplanned events that did not result in injury, illness or damage, but had the potential to."
+        }
+    },
+    "costRecoveries": {
+        "prototype": "mod/data/model/performance-indicator",
+        "values": {
+            "uniqueId": "01a23a5a-7380-73dd-95b9-db3a074787f6",
+            "name": "Cost Recoveries"
+        }
+    },
+    "awol": {
+        "prototype": "mod/data/model/performance-indicator",
+        "values": {
+            "uniqueId": "01a23a5a-7381-7453-a627-9b0710708a8c",
+            "name": "AWOLs",
+            "description": "Number of employees absent without leave: absences that were neither approved nor reported."
+        }
+    },
+    "excusedabsence": {
+        "prototype": "mod/data/model/performance-indicator",
+        "values": {
+            "uniqueId": "01a23a5a-7382-714e-90bd-6d87cc2d2c46",
+            "name": "Excused Absences",
+            "description": "Number of employees absent with an approved excuse."
+        }
+    },
+    "vacation": {
+        "prototype": "mod/data/model/performance-indicator",
+        "values": {
+            "uniqueId": "01a23a5a-7383-7c89-856f-7ea56b67b343",
+            "name": "Prescheduled Vacations",
+            "description": "Number of employees on vacation that was scheduled in advance."
+        }
+    }
+}

@@ -75,6 +75,9 @@
             {"@": "JobRoleSkillExpectation"},
             {"@": "JobRoleSkillImportanceLevel"},
             {"@": "JobRoleSkillImportanceScale"},
+            {"@": "Pillar"},
+            {"@": "RelationshipSupplierAssignment"},
+            {"@": "ResponsiblePartyAssignment"},
             {"@": "Role"},
             {"@": "JobRole"},
             {"@": "Process"},
@@ -359,6 +362,16 @@
     },
     "JobRoleSkillImportanceScale": {
         "object": "./model/job-role-skill-importance-scale.mjson"
+    },
+
+    "Pillar": {
+        "object": "./model/party/pillar.mjson"
+    },
+    "RelationshipSupplierAssignment": {
+        "object": "./model/party/relationship-supplier-assignment.mjson"
+    },
+    "ResponsiblePartyAssignment": {
+        "object": "./model/party/responsible-party-assignment.mjson"
     },
 
     "Role": {
