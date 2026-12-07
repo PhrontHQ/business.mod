@@ -44,7 +44,7 @@
         "values": {
             "uniqueId": "01a24375-2874-7518-9980-150c321c4def",
             "performanceIndicator": {"=": "@performance_indicators.dartCases"},
-            "order": "a0",
+            "order": 0,
             "visibility": true
         }
     },
@@ -53,7 +53,7 @@
         "values": {
             "uniqueId": "01a24375-2875-7b39-9921-283a3b7e904a",
             "performanceIndicator": {"=": "@performance_indicators.ltc"},
-            "order": "a3",
+            "order": 1,
             "visibility": true
         }
     },
@@ -62,7 +62,7 @@
         "values": {
             "uniqueId": "01a24375-2876-76cf-b0c0-b1038723b357",
             "performanceIndicator": {"=": "@performance_indicators.nearMiss"},
-            "order": "a5",
+            "order": 2,
             "visibility": true
         }
     },
@@ -110,7 +110,7 @@
         "values": {
             "uniqueId": "01a24375-2877-7f3b-a834-1a5c987ddeba",
             "performanceIndicator": {"=": "@performance_indicators.costRecoveries"},
-            "order": "a0",
+            "order": 0,
             "visibility": true
         }
     },
@@ -136,7 +136,7 @@
         "values": {
             "uniqueId": "01a24375-2878-7301-bc0a-4bbe750da8bc",
             "performanceIndicator": {"=": "@performance_indicators.awol"},
-            "order": "a0",
+            "order": 0,
             "visibility": true
         }
     },
@@ -145,7 +145,7 @@
         "values": {
             "uniqueId": "01a24375-2879-7337-a26b-5f0ea111d81e",
             "performanceIndicator": {"=": "@performance_indicators.excusedabsence"},
-            "order": "a1",
+            "order": 1,
             "visibility": false
         }
     },
@@ -154,7 +154,7 @@
         "values": {
             "uniqueId": "01a24375-287a-7a24-b6fa-1e6c43cd4920",
             "performanceIndicator": {"=": "@performance_indicators.vacation"},
-            "order": "a4",
+            "order": 2,
             "visibility": true
         }
     },
