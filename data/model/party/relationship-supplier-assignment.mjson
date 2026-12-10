@@ -20,15 +20,15 @@
                 "@": "RelationshipSupplierAssignmentPrototype"
             },
             "parent": {
-                "@": "RelationshipRoleAssignmentDescriptor"
+                "@": "PartyRoleAssignmentDescriptor"
             }
         }
     },
     "RelationshipSupplierAssignmentPrototype": {
         "object": "./relationship-supplier-assignment"
     },
-    "RelationshipRoleAssignmentDescriptor": {
-        "object": "mod/data/model/party/relationship-role-assignment.mjson"
+    "PartyRoleAssignmentDescriptor": {
+        "object": "mod/data/model/party/party-role-assignment.mjson"
     },
     "OrderDescriptor": {
         "object": "../order.mjson"
