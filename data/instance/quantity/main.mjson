@@ -1,0 +1,34 @@
+{
+    "root": {
+        "value": {
+            "incidenceRate": {"@": "incidenceRateType"},
+            "severityRate": {"@": "severityRateType"}
+        }
+    },
+    "modQuantityTypesByIdentifier": {"object": "mod/data/instance/quantity/main.mjson"},
+    "unitsByIdentifier": {"object": "../unit/main.mjson"},
+    "incidenceRateType": {
+        "prototype": "mod/data/model/quantity",
+        "values": {
+            "uniqueId": "01a24a30-6d71-7240-a29a-f144a12a31fb",
+            "identifier": "incidenceRate",
+            "name": "Incidence rate",
+            "isType": true,
+            "type": {"=": "@modQuantityTypesByIdentifier.countRate"},
+            "description": "Recordable cases per hours worked: LTCR, DART rate, SII rate (OSHA: per 200,000 hours; ILO/EU: per 1,000,000 hours).",
+            "ownPossibleUnits": {"=": "[@unitsByIdentifier.perTwoHundredThousandHours, @unitsByIdentifier.perMillionHours]"}
+        }
+    },
+    "severityRateType": {
+        "prototype": "mod/data/model/quantity",
+        "values": {
+            "uniqueId": "01a24a30-6d72-7e8b-8701-e4ccbfbdc0ae",
+            "identifier": "severityRate",
+            "name": "Severity rate",
+            "isType": true,
+            "type": {"=": "@modQuantityTypesByIdentifier.countRate"},
+            "description": "Lost or restricted workdays per hours worked: severity rate, occupational absence rate.",
+            "ownPossibleUnits": {"=": "[@unitsByIdentifier.perTwoHundredThousandHours, @unitsByIdentifier.perMillionHours]"}
+        }
+    }
+}

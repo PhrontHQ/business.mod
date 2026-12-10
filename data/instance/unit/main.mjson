@@ -1,0 +1,65 @@
+{
+    "root": {
+        "value": {
+            "perTwoHundredThousandHours": {"@": "perTwoHundredThousandHours"},
+            "perMillionHours": {"@": "perMillionHours"}
+        }
+    },
+    "modQuantityTypesByIdentifier": {"object": "mod/data/instance/quantity/main.mjson"},
+    "perTwoHundredThousandHours": {
+        "prototype": "mod/data/model/unit",
+        "values": {
+            "uniqueId": "01a24a30-6d73-7d91-a003-adfcf8da1522",
+            "identifier": "perTwoHundredThousandHours",
+            "name": "per 200,000 hours worked",
+            "symbol": "/200,000 h",
+            "conversionFactor": "1/720000000",
+            "baseQuantityExponents": [
+                {"@": "perTwoHundredThousandHours_count"},
+                {"@": "perTwoHundredThousandHours_timeInverse"}
+            ]
+        }
+    },
+    "perTwoHundredThousandHours_count": {
+        "prototype": "mod/data/model/unit-base-exponent",
+        "values": {
+            "baseQuantityType": {"=": "@modQuantityTypesByIdentifier.count"},
+            "exponent": 1
+        }
+    },
+    "perTwoHundredThousandHours_timeInverse": {
+        "prototype": "mod/data/model/unit-base-exponent",
+        "values": {
+            "baseQuantityType": {"=": "@modQuantityTypesByIdentifier.time"},
+            "exponent": -1
+        }
+    },
+    "perMillionHours": {
+        "prototype": "mod/data/model/unit",
+        "values": {
+            "uniqueId": "01a24a30-6d74-7a71-b622-9469c502879e",
+            "identifier": "perMillionHours",
+            "name": "per 1,000,000 hours worked",
+            "symbol": "/1,000,000 h",
+            "conversionFactor": "1/3600000000",
+            "baseQuantityExponents": [
+                {"@": "perMillionHours_count"},
+                {"@": "perMillionHours_timeInverse"}
+            ]
+        }
+    },
+    "perMillionHours_count": {
+        "prototype": "mod/data/model/unit-base-exponent",
+        "values": {
+            "baseQuantityType": {"=": "@modQuantityTypesByIdentifier.count"},
+            "exponent": 1
+        }
+    },
+    "perMillionHours_timeInverse": {
+        "prototype": "mod/data/model/unit-base-exponent",
+        "values": {
+            "baseQuantityType": {"=": "@modQuantityTypesByIdentifier.time"},
+            "exponent": -1
+        }
+    }
+}
