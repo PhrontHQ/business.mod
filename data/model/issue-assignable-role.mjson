@@ -1,0 +1,99 @@
+{
+    "root": {
+        "prototype": "mod/core/meta/module-object-descriptor",
+        "values": {
+            "name": "IssueAssignableRole",
+            "description": "A role parties can hold on an issue (Assignee, Reviewer, Tester, Responsible party), usually defined on a kind for all its occurrences and subkinds; the closest definition of a Role wins (Issue.assignableRoles). How many may hold it, ranking, allowed classes and rules come from AssignableRole.",
+            "propertyDescriptors": [
+                {
+                    "@": "issue"
+                },
+                {
+                    "@": "type"
+                },
+                {
+                    "@": "typeInstances"
+                },
+                {
+                    "@": "assignments"
+                }
+            ],
+            "objectDescriptorModule": {
+                "%": "./issue-assignable-role.mjson"
+            },
+            "exportName": "IssueAssignableRole",
+            "module": {
+                "%": "./issue-assignable-role"
+            },
+            "object": {
+                "@": "IssueAssignableRolePrototype"
+            },
+            "parent": {
+                "@": "AssignableRoleDescriptor"
+            }
+        }
+    },
+    "IssueAssignableRolePrototype": {
+        "object": "./issue-assignable-role"
+    },
+    "AssignableRoleDescriptor": {
+        "object": "mod/data/model/assignable-role.mjson"
+    },
+    "IssueDescriptor": {
+        "object": "./issue.mjson"
+    },
+    "IssueRoleAssignmentDescriptor": {
+        "object": "./issue-role-assignment.mjson"
+    },
+    "issue": {
+        "prototype": "mod/core/meta/property-descriptor",
+        "values": {
+            "name": "issue",
+            "valueType": "object",
+            "cardinality": 1,
+            "mandatory": true,
+            "valueDescriptor": {
+                "@": "IssueDescriptor"
+            },
+            "inversePropertyName": "ownAssignableRoles",
+            "description": "The issue the role is defined on: usually a kind (Quality concern), sometimes one occurrence."
+        }
+    },
+    "type": {
+        "prototype": "mod/core/meta/property-descriptor",
+        "values": {
+            "name": "type",
+            "valueType": "object",
+            "cardinality": 1,
+            "valueDescriptor": {
+                "@": "root"
+            },
+            "inversePropertyName": "typeInstances",
+            "description": "A role defined lower can inherit from a role defined on a parent kind. Reading participantCardinalityRange, isRanked, assignmentDescriptor, assigneeDescriptors or rules returns this role's own value, else this type's."
+        }
+    },
+    "typeInstances": {
+        "prototype": "mod/core/meta/property-descriptor",
+        "values": {
+            "name": "typeInstances",
+            "valueType": "array",
+            "cardinality": -1,
+            "valueDescriptor": {
+                "@": "root"
+            },
+            "inversePropertyName": "type"
+        }
+    },
+    "assignments": {
+        "prototype": "mod/core/meta/property-descriptor",
+        "values": {
+            "name": "assignments",
+            "valueType": "array",
+            "cardinality": -1,
+            "valueDescriptor": {
+                "@": "IssueRoleAssignmentDescriptor"
+            },
+            "inversePropertyName": "issueAssignableRole"
+        }
+    }
+}
