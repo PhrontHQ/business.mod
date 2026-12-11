@@ -1,0 +1,162 @@
+{
+    "root": {
+        "prototype": "mod/core/meta/module-object-descriptor",
+        "values": {
+            "name": "IssueEscalation",
+            "description": "An escalation of an issue: an assignment of its Assignee role, either to a governing structure (a control center, a review board), or to a person higher up the previous assignee's management chain. Adds why, by whom, and how it ended. Starts when escalated, ends when the next assignment starts or the issue is removed from the structure's board.",
+            "propertyDescriptors": [
+                {
+                    "@": "reason"
+                },
+                {
+                    "@": "escalatedBy"
+                },
+                {
+                    "@": "outcome"
+                },
+                {
+                    "@": "failureReason"
+                }
+            ],
+            "validationRules": [
+                {
+                    "@": "outcomeAllowedRule"
+                },
+                {
+                    "@": "failureReasonAllowedRule"
+                },
+                {
+                    "@": "personEscalationUpManagementChainRule"
+                }
+            ],
+            "objectDescriptorModule": {
+                "%": "./issue-escalation.mjson"
+            },
+            "exportName": "IssueEscalation",
+            "module": {
+                "%": "./issue-escalation"
+            },
+            "object": {
+                "@": "IssueEscalationPrototype"
+            },
+            "parent": {
+                "@": "IssueRoleAssignmentDescriptor"
+            }
+        }
+    },
+    "IssueEscalationPrototype": {
+        "object": "./issue-escalation"
+    },
+    "IssueRoleAssignmentDescriptor": {
+        "object": "./issue-role-assignment.mjson"
+    },
+    "PartyDescriptor": {
+        "object": "mod/data/model/party/party.mjson"
+    },
+    "reason": {
+        "prototype": "mod/core/meta/property-descriptor",
+        "values": {
+            "name": "reason",
+            "valueType": "string",
+            "cardinality": 1,
+            "isSearchable": true,
+            "description": "Why it was escalated."
+        }
+    },
+    "escalatedBy": {
+        "prototype": "mod/core/meta/property-descriptor",
+        "values": {
+            "name": "escalatedBy",
+            "valueType": "object",
+            "cardinality": 1,
+            "valueDescriptor": {
+                "@": "PartyDescriptor"
+            },
+            "description": "Who escalated it: usually the previous assignee, or someone on the structure's board."
+        }
+    },
+    "outcome": {
+        "prototype": "mod/core/meta/property-descriptor",
+        "values": {
+            "name": "outcome",
+            "valueType": "string",
+            "cardinality": 1,
+            "description": "How the escalation ended, as a stable key: 'pending', 'resolved' (resolved at this level), 'failed'."
+        }
+    },
+    "failureReason": {
+        "prototype": "mod/core/meta/property-descriptor",
+        "values": {
+            "name": "failureReason",
+            "valueType": "string",
+            "cardinality": 1,
+            "description": "Why it failed, when outcome is 'failed', as a stable key: 'maxEscalationReached' (no structure or manager above), 'noManagerFound', 'systemError'."
+        }
+    },
+    "outcomeAllowedRule": {
+        "prototype": "mod/core/meta/expression-validation-rule",
+        "values": {
+            "name": "outcomeAllowed",
+            "message": "The outcome must be pending, resolved or failed.",
+            "owner": {
+                "@": "root"
+            },
+            "severity": {
+                "=": "Severity.Error"
+            },
+            "criteria": {
+                "@": "outcomeAllowedCriteria"
+            }
+        }
+    },
+    "outcomeAllowedCriteria": {
+        "prototype": "mod/core/criteria",
+        "values": {
+            "expression": "!outcome || outcome == 'pending' || outcome == 'resolved' || outcome == 'failed'"
+        }
+    },
+    "failureReasonAllowedRule": {
+        "prototype": "mod/core/meta/expression-validation-rule",
+        "values": {
+            "name": "failureReasonAllowed",
+            "message": "A failure reason is only for failed escalations, and must be maxEscalationReached, noManagerFound or systemError.",
+            "owner": {
+                "@": "root"
+            },
+            "severity": {
+                "=": "Severity.Error"
+            },
+            "criteria": {
+                "@": "failureReasonAllowedCriteria"
+            }
+        }
+    },
+    "failureReasonAllowedCriteria": {
+        "prototype": "mod/core/criteria",
+        "values": {
+            "expression": "!failureReason || outcome == 'failed' && (failureReason == 'maxEscalationReached' || failureReason == 'noManagerFound' || failureReason == 'systemError')"
+        }
+    },
+    "personEscalationUpManagementChainRule": {
+        "prototype": "mod/core/meta/expression-validation-rule",
+        "values": {
+            "name": "personEscalationUpManagementChain",
+            "message": "Escalating to a person means escalating to someone above the previous assignee in the management chain (employment positions).",
+            "owner": {
+                "@": "root"
+            },
+            "severity": {
+                "=": "Severity.Error"
+            },
+            "criteria": {
+                "@": "personEscalationUpManagementChainCriteria"
+            }
+        }
+    },
+    "personEscalationUpManagementChainCriteria": {
+        "prototype": "mod/core/criteria",
+        "values": {
+            "expression": "!assignee || isUpManagementChainIfPerson"
+        }
+    }
+}

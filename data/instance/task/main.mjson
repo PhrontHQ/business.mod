@@ -1,0 +1,234 @@
+
+{
+    "root": {
+        "value": {
+            "pdca": {
+                "@": "pdca"
+            }
+        }
+    },
+    "rolesByIdentifier": {
+        "object": "../role/main.mjson"
+    },
+    "PersonDescriptor": {
+        "object": "../../model/party/person.mjson"
+    },
+    "zeroToOne": {
+        "prototype": "mod/core/range",
+        "values": {
+            "begin": 0,
+            "end": 1,
+            "bounds": "[]"
+        }
+    },
+    "pdca": {
+        "prototype": "../../model/task",
+        "values": {
+            "uniqueId": "01a26220-0d14-7685-9515-e4de5cda6750",
+            "identifier": "pdca",
+            "title": "PDCA",
+            "isType": true,
+            "description": "Plan-Do-Check-Act (or Adjust) problem-solving method. A template: an issue's resolution plan is created from it (type), its phases from these subtasks.",
+            "subtasks": [
+                {
+                    "@": "planPhase"
+                },
+                {
+                    "@": "doPhase"
+                },
+                {
+                    "@": "checkPhase"
+                },
+                {
+                    "@": "actPhase"
+                }
+            ],
+            "ownAssignableRoles": [
+                {
+                    "@": "pdcaAssigneeRole"
+                }
+            ]
+        }
+    },
+    "pdcaAssigneeRole": {
+        "prototype": "../../model/task-assignable-role",
+        "values": {
+            "uniqueId": "01a26220-0d15-7068-87d2-73fc68b73cf1",
+            "identifier": "pdcaAssigneeRole",
+            "task": {
+                "@": "pdca"
+            },
+            "role": {
+                "=": "@rolesByIdentifier.assignee"
+            },
+            "participantCardinalityRange": {
+                "@": "zeroToOne"
+            },
+            "assigneeDescriptors": [
+                {
+                    "@": "PersonDescriptor"
+                }
+            ]
+        }
+    },
+    "planPhase": {
+        "prototype": "../../model/task",
+        "values": {
+            "uniqueId": "01a26220-0d16-71eb-86dc-52d3d14f7f2f",
+            "identifier": "pdcaPlan",
+            "title": "Plan",
+            "isType": true,
+            "description": "Understand the problem and its root cause; plan the countermeasures.",
+            "parentTask": {
+                "@": "pdca"
+            },
+            "plannedExecutionSequencePosition": 1,
+            "ownAssignableRoles": [
+                {
+                    "@": "planPhaseAssigneeRole"
+                }
+            ]
+        }
+    },
+    "planPhaseAssigneeRole": {
+        "prototype": "../../model/task-assignable-role",
+        "values": {
+            "uniqueId": "01a26220-0d17-725a-b855-1fada017cc6a",
+            "identifier": "planPhaseAssigneeRole",
+            "task": {
+                "@": "planPhase"
+            },
+            "role": {
+                "=": "@rolesByIdentifier.assignee"
+            },
+            "participantCardinalityRange": {
+                "@": "zeroToOne"
+            },
+            "assigneeDescriptors": [
+                {
+                    "@": "PersonDescriptor"
+                }
+            ]
+        }
+    },
+    "doPhase": {
+        "prototype": "../../model/task",
+        "values": {
+            "uniqueId": "01a26220-0d18-7931-b74b-8b0921f52aee",
+            "identifier": "pdcaDo",
+            "title": "Do",
+            "isType": true,
+            "description": "Carry out the countermeasures: containment (ICA) first, then permanent corrective actions (PCA).",
+            "parentTask": {
+                "@": "pdca"
+            },
+            "plannedExecutionSequencePosition": 2,
+            "ownAssignableRoles": [
+                {
+                    "@": "doPhaseAssigneeRole"
+                }
+            ]
+        }
+    },
+    "doPhaseAssigneeRole": {
+        "prototype": "../../model/task-assignable-role",
+        "values": {
+            "uniqueId": "01a26220-0d19-7097-9734-bf36e62b9e54",
+            "identifier": "doPhaseAssigneeRole",
+            "task": {
+                "@": "doPhase"
+            },
+            "role": {
+                "=": "@rolesByIdentifier.assignee"
+            },
+            "participantCardinalityRange": {
+                "@": "zeroToOne"
+            },
+            "assigneeDescriptors": [
+                {
+                    "@": "PersonDescriptor"
+                }
+            ]
+        }
+    },
+    "checkPhase": {
+        "prototype": "../../model/task",
+        "values": {
+            "uniqueId": "01a26220-0d1a-77d4-8973-f6cb3f611829",
+            "identifier": "pdcaCheck",
+            "title": "Check",
+            "isType": true,
+            "description": "Verify the countermeasures worked, with data.",
+            "parentTask": {
+                "@": "pdca"
+            },
+            "plannedExecutionSequencePosition": 3,
+            "ownAssignableRoles": [
+                {
+                    "@": "checkPhaseAssigneeRole"
+                }
+            ]
+        }
+    },
+    "checkPhaseAssigneeRole": {
+        "prototype": "../../model/task-assignable-role",
+        "values": {
+            "uniqueId": "01a26220-0d1b-7221-b750-f49f71e37fb5",
+            "identifier": "checkPhaseAssigneeRole",
+            "task": {
+                "@": "checkPhase"
+            },
+            "role": {
+                "=": "@rolesByIdentifier.assignee"
+            },
+            "participantCardinalityRange": {
+                "@": "zeroToOne"
+            },
+            "assigneeDescriptors": [
+                {
+                    "@": "PersonDescriptor"
+                }
+            ]
+        }
+    },
+    "actPhase": {
+        "prototype": "../../model/task",
+        "values": {
+            "uniqueId": "01a26220-0d1c-7427-bd75-90dd0e1601a0",
+            "identifier": "pdcaAct",
+            "title": "Act",
+            "isType": true,
+            "description": "Standardize what worked, or adjust and go around again. Also called Adjust.",
+            "parentTask": {
+                "@": "pdca"
+            },
+            "plannedExecutionSequencePosition": 4,
+            "ownAssignableRoles": [
+                {
+                    "@": "actPhaseAssigneeRole"
+                }
+            ]
+        }
+    },
+    "actPhaseAssigneeRole": {
+        "prototype": "../../model/task-assignable-role",
+        "values": {
+            "uniqueId": "01a26220-0d1d-780f-be1c-9ce2eb4ddbc7",
+            "identifier": "actPhaseAssigneeRole",
+            "task": {
+                "@": "actPhase"
+            },
+            "role": {
+                "=": "@rolesByIdentifier.assignee"
+            },
+            "participantCardinalityRange": {
+                "@": "zeroToOne"
+            },
+            "assigneeDescriptors": [
+                {
+                    "@": "PersonDescriptor"
+                }
+            ]
+        }
+    }
+}

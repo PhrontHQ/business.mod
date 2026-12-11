@@ -1,0 +1,216 @@
+{
+    "root": {
+        "prototype": "mod/core/meta/module-object-descriptor",
+        "values": {
+            "name": "TaskRoleAssignment",
+            "description": "A party (the assignee) holding a role on a task, for a period: e.g. Pat is Assignee of the 'Do' phase of a resolution plan from 8 to 10 December. Ended, not deleted: existenceTimeRange (inherited from DataObject) keeps the history. assignee, ranking and isSingleHolder come from RoleAssignment.",
+            "propertyDescriptors": [
+                {
+                    "@": "task"
+                },
+                {
+                    "@": "taskAssignableRole"
+                },
+                {
+                    "@": "role"
+                }
+            ],
+            "validationRules": [
+                {
+                    "@": "taskMatchesRoleRule"
+                },
+                {
+                    "@": "assigneeClassAllowedRule"
+                },
+                {
+                    "@": "assignmentClassAllowedRule"
+                },
+                {
+                    "@": "rankingRequiredRule"
+                },
+                {
+                    "@": "templateHasNoAssignmentsRule"
+                }
+            ],
+            "objectDescriptorModule": {
+                "%": "./task-role-assignment.mjson"
+            },
+            "exportName": "TaskRoleAssignment",
+            "module": {
+                "%": "./task-role-assignment"
+            },
+            "object": {
+                "@": "TaskRoleAssignmentPrototype"
+            },
+            "parent": {
+                "@": "RoleAssignmentDescriptor"
+            }
+        }
+    },
+    "TaskRoleAssignmentPrototype": {
+        "object": "./task-role-assignment"
+    },
+    "RoleAssignmentDescriptor": {
+        "object": "mod/data/model/role-assignment.mjson"
+    },
+    "TaskDescriptor": {
+        "object": "./task.mjson"
+    },
+    "TaskAssignableRoleDescriptor": {
+        "object": "./task-assignable-role.mjson"
+    },
+    "RoleDescriptor": {
+        "object": "mod/data/model/party/role.mjson"
+    },
+    "task": {
+        "prototype": "mod/core/meta/property-descriptor",
+        "values": {
+            "name": "task",
+            "valueType": "object",
+            "cardinality": 1,
+            "mandatory": true,
+            "valueDescriptor": {
+                "@": "TaskDescriptor"
+            },
+            "inversePropertyName": "roleHolders",
+            "description": "The task the role is held on: not a template. The role must be defined on it or on a template in its type chain."
+        }
+    },
+    "taskAssignableRole": {
+        "prototype": "mod/core/meta/property-descriptor",
+        "values": {
+            "name": "taskAssignableRole",
+            "valueType": "object",
+            "cardinality": 1,
+            "mandatory": true,
+            "valueDescriptor": {
+                "@": "TaskAssignableRoleDescriptor"
+            },
+            "inversePropertyName": "assignments",
+            "description": "The role held. Mandatory, so a role no template defines can't be assigned."
+        }
+    },
+    "role": {
+        "prototype": "mod/core/meta/property-descriptor",
+        "values": {
+            "name": "role",
+            "valueType": "object",
+            "cardinality": 1,
+            "valueDescriptor": {
+                "@": "RoleDescriptor"
+            },
+            "definition": "taskAssignableRole.role",
+            "description": "Derived, for readability and queries."
+        }
+    },
+    "assigneeClassAllowedRule": {
+        "prototype": "mod/core/meta/expression-validation-rule",
+        "values": {
+            "name": "assigneeClassAllowed",
+            "message": "This kind of party can't hold this role.",
+            "owner": {
+                "@": "root"
+            },
+            "severity": {
+                "=": "Severity.Error"
+            },
+            "criteria": {
+                "@": "assigneeClassAllowedCriteria"
+            }
+        }
+    },
+    "assigneeClassAllowedCriteria": {
+        "prototype": "mod/core/criteria",
+        "values": {
+            "expression": "!assignee || !taskAssignableRole || isAssigneeClassAllowed"
+        }
+    },
+    "assignmentClassAllowedRule": {
+        "prototype": "mod/core/meta/expression-validation-rule",
+        "values": {
+            "name": "assignmentClassAllowed",
+            "message": "This role requires a different kind of assignment.",
+            "owner": {
+                "@": "root"
+            },
+            "severity": {
+                "=": "Severity.Error"
+            },
+            "criteria": {
+                "@": "assignmentClassAllowedCriteria"
+            }
+        }
+    },
+    "assignmentClassAllowedCriteria": {
+        "prototype": "mod/core/criteria",
+        "values": {
+            "expression": "!taskAssignableRole || isAssignmentClassAllowed"
+        }
+    },
+    "rankingRequiredRule": {
+        "prototype": "mod/core/meta/expression-validation-rule",
+        "values": {
+            "name": "rankingRequired",
+            "message": "This role is ranked: a ranking is required.",
+            "owner": {
+                "@": "root"
+            },
+            "severity": {
+                "=": "Severity.Error"
+            },
+            "criteria": {
+                "@": "rankingRequiredCriteria"
+            }
+        }
+    },
+    "rankingRequiredCriteria": {
+        "prototype": "mod/core/criteria",
+        "values": {
+            "expression": "!taskAssignableRole || !taskAssignableRole.isRanked || ranking.defined()"
+        }
+    },
+    "taskMatchesRoleRule": {
+        "prototype": "mod/core/meta/expression-validation-rule",
+        "values": {
+            "name": "taskMatchesRole",
+            "message": "This role isn't defined for this task or its templates.",
+            "owner": {
+                "@": "root"
+            },
+            "severity": {
+                "=": "Severity.Error"
+            },
+            "criteria": {
+                "@": "taskMatchesRoleCriteria"
+            }
+        }
+    },
+    "taskMatchesRoleCriteria": {
+        "prototype": "mod/core/criteria",
+        "values": {
+            "expression": "!task || !taskAssignableRole || isHeldWithInRoleTypeChain"
+        }
+    },
+    "templateHasNoAssignmentsRule": {
+        "prototype": "mod/core/meta/expression-validation-rule",
+        "values": {
+            "name": "templateHasNoAssignments",
+            "message": "A task template can't have role holders: assign the role on a task created from it.",
+            "owner": {
+                "@": "root"
+            },
+            "severity": {
+                "=": "Severity.Error"
+            },
+            "criteria": {
+                "@": "templateHasNoAssignmentsCriteria"
+            }
+        }
+    },
+    "templateHasNoAssignmentsCriteria": {
+        "prototype": "mod/core/criteria",
+        "values": {
+            "expression": "!task || !task.isType"
+        }
+    }
+}

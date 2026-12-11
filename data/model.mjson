@@ -67,7 +67,13 @@
             {"@": "ProficencyLevel"},
             {"@": "Skill"},
             {"@": "Deliverable"},
+            {"@": "Task"},
+            {"@": "TaskAssignableRole"},
+            {"@": "TaskRoleAssignment"},
+
             {"@": "Issue"},
+            {"@": "IssueRoleAssignment"},
+            {"@": "IssueEscalation"},
             {"@": "Job"},
             {"@": "JobGrade"},
             {"@": "JobGradeStructure"},
@@ -334,9 +340,25 @@
     "Deliverable": {
         "object": "./model/deliverable.mjson"
     },
+    "Task": {
+        "object": "./model/task.mjson"
+    },
+
+    "TaskAssignableRole": {
+        "object": "./model/task-assignable-role.mjson"
+    },
+    "TaskRoleAssignment": {
+        "object": "./model/task-role-assignment.mjson"
+    },
 
     "Issue": {
         "object": "./model/issue.mjson"
+    },
+    "IssueRoleAssignment": {
+        "object": "./model/issue-role-assignment.mjson"
+    },
+    "IssueEscalation": {
+        "object": "./model/issue-escalation.mjson"
     },
     
     "Job": {

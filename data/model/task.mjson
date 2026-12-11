@@ -3,37 +3,112 @@
         "prototype": "mod/core/meta/module-object-descriptor",
         "values": {
             "name": "Task",
-            "propertyDescriptors": [         
-                {"@": "title"},       
-                {"@": "plannedExecutionSequencePosition"},
-                {"@": "executionSequencePosition"},
-                {"@": "isCritical"},
-                {"@": "parentTask"},
-                {"@": "subtasks"},
-                {"@": "groupTask"},
-                {"@": "groupedTasks"},
-                {"@": "upstreamTasks"},
-                {"@": "downstreamTasks"},
-                {"@": "prerequisiteTasks"},
-                {"@": "isStarted"},
-                {"@": "isCompleted"},
-                {"@": "resetCount"},
-                {"@": "isReset"},
-
-                {"@": "plannedExecutionDuration"},
-                {"@": "plannedExecutionTimeRange"},
-                
-                {"@": "executionDuration"},
-                {"@": "executionTimeRange"},
-                {"@": "issueTypes"},
-                {"@": "issues"},
-                {"@": "backupTasks"},
-                {"@": "backedUpTask"},
-                {"@": "associatedTools"},
-                {"@": "associatedToolConfigurations"},
-                {"@": "activeTools"},
-                {"@": "backupTools"},
-                {"@": "associatedParts"}
+            "propertyDescriptors": [
+                {
+                    "@": "title"
+                },
+                {
+                    "@": "plannedExecutionSequencePosition"
+                },
+                {
+                    "@": "executionSequencePosition"
+                },
+                {
+                    "@": "isCritical"
+                },
+                {
+                    "@": "parentTask"
+                },
+                {
+                    "@": "subtasks"
+                },
+                {
+                    "@": "groupTask"
+                },
+                {
+                    "@": "groupedTasks"
+                },
+                {
+                    "@": "upstreamTasks"
+                },
+                {
+                    "@": "downstreamTasks"
+                },
+                {
+                    "@": "prerequisiteTasks"
+                },
+                {
+                    "@": "isStarted"
+                },
+                {
+                    "@": "isCompleted"
+                },
+                {
+                    "@": "resetCount"
+                },
+                {
+                    "@": "isReset"
+                },
+                {
+                    "@": "plannedExecutionDuration"
+                },
+                {
+                    "@": "plannedExecutionTimeRange"
+                },
+                {
+                    "@": "executionDuration"
+                },
+                {
+                    "@": "executionTimeRange"
+                },
+                {
+                    "@": "issueTypes"
+                },
+                {
+                    "@": "issues"
+                },
+                {
+                    "@": "targetIssue"
+                },
+                {
+                    "@": "ownAssignableRoles"
+                },
+                {
+                    "@": "assignableRoles"
+                },
+                {
+                    "@": "roleHolders"
+                },
+                {
+                    "@": "roleHoldersByRole"
+                },
+                {
+                    "@": "assigneesByRole"
+                },
+                {
+                    "@": "assignee"
+                },
+                {
+                    "@": "backupTasks"
+                },
+                {
+                    "@": "backedUpTask"
+                },
+                {
+                    "@": "associatedTools"
+                },
+                {
+                    "@": "associatedToolConfigurations"
+                },
+                {
+                    "@": "activeTools"
+                },
+                {
+                    "@": "backupTools"
+                },
+                {
+                    "@": "associatedParts"
+                }
             ],
             "objectDescriptorModule": {
                 "%": "./task.mjson"
@@ -42,8 +117,12 @@
             "module": {
                 "%": "./task"
             },
-            "object":{"@": "task"},
-            "parent":{"@": "Object"}
+            "object": {
+                "@": "task"
+            },
+            "parent": {
+                "@": "Object"
+            }
         }
     },
     "task": {
@@ -52,7 +131,6 @@
     "Object": {
         "object": "mod/data/model/data-object.mjson"
     },
-
     "title": {
         "prototype": "mod/core/meta/property-descriptor",
         "values": {
@@ -62,7 +140,6 @@
             "isSearchable": true
         }
     },
-
     "isCritical": {
         "prototype": "mod/core/meta/property-descriptor",
         "values": {
@@ -86,40 +163,44 @@
             "description": "The order a task will actually be executed relative to others in a sequence"
         }
     },
-
     "upstreamTasks": {
         "prototype": "mod/core/meta/property-descriptor",
         "values": {
             "name": "upstreamTasks",
             "cardinality": -1,
-            "valueDescriptor": {"@": "root"}
+            "valueDescriptor": {
+                "@": "root"
+            }
         }
     },
-
     "downstreamTasks": {
         "prototype": "mod/core/meta/property-descriptor",
         "values": {
             "name": "downstreamTasks",
             "cardinality": -1,
-            "valueDescriptor": {"@": "root"}
+            "valueDescriptor": {
+                "@": "root"
+            }
         }
     },
-
     "prerequisiteTasks": {
         "prototype": "mod/core/meta/property-descriptor",
         "values": {
             "name": "prerequisiteTasks",
             "cardinality": -1,
-            "valueDescriptor": {"@": "root"}
+            "valueDescriptor": {
+                "@": "root"
+            }
         }
     },
-
     "groupTask": {
         "prototype": "mod/core/meta/property-descriptor",
         "values": {
             "name": "groupTask",
             "cardinality": 1,
-            "valueDescriptor": {"@": "root"},
+            "valueDescriptor": {
+                "@": "root"
+            },
             "inversePropertyName": "groupedTasks"
         }
     },
@@ -128,17 +209,20 @@
         "values": {
             "name": "groupedTasks",
             "cardinality": -1,
-            "valueDescriptor": {"@": "root"},
+            "valueDescriptor": {
+                "@": "root"
+            },
             "inversePropertyName": "groupTask"
         }
     },
-
     "parentTask": {
         "prototype": "mod/core/meta/property-descriptor",
         "values": {
             "name": "parentTask",
             "cardinality": 1,
-            "valueDescriptor": {"@": "root"},
+            "valueDescriptor": {
+                "@": "root"
+            },
             "inversePropertyName": "subtasks"
         }
     },
@@ -147,11 +231,12 @@
         "values": {
             "name": "subtasks",
             "cardinality": -1,
-            "valueDescriptor": {"@": "root"},
+            "valueDescriptor": {
+                "@": "root"
+            },
             "inversePropertyName": "parentTask"
         }
     },
-
     "isStarted": {
         "prototype": "mod/core/meta/property-descriptor",
         "values": {
@@ -159,7 +244,6 @@
             "valueType": "boolean"
         }
     },
-
     "isCompleted": {
         "prototype": "mod/core/meta/property-descriptor",
         "values": {
@@ -167,7 +251,6 @@
             "valueType": "boolean"
         }
     },
-
     "resetCount": {
         "prototype": "mod/core/meta/property-descriptor",
         "values": {
@@ -176,7 +259,6 @@
             "defaultValue": 0
         }
     },
-
     "isReset": {
         "prototype": "mod/core/meta/property-descriptor",
         "values": {
@@ -185,14 +267,15 @@
             "definition": "resetCount > 0"
         }
     },
-
     "plannedExecutionDuration": {
         "prototype": "mod/core/meta/property-descriptor",
         "values": {
             "name": "plannedExecutionDuration",
             "valueType": "number",
-            "cardinality":1,
-            "defaultValue": {"=": "undefined"},
+            "cardinality": 1,
+            "defaultValue": {
+                "=": "undefined"
+            },
             "description": "The time estimated in the manufacturing plan this task should take to execute"
         }
     },
@@ -203,19 +286,21 @@
             "valueType": "date",
             "collectionValueType": "range",
             "isSearchable": true,
-            "defaultValue": {"=": "undefined"},
+            "defaultValue": {
+                "=": "undefined"
+            },
             "description": "The planned time range estimated for the execution of this task"
         }
     },
-
-
     "executionDuration": {
         "prototype": "mod/core/meta/property-descriptor",
         "values": {
             "name": "executionDuration",
             "valueType": "number",
-            "cardinality":1,
-            "defaultValue": {"=": "undefined"},
+            "cardinality": 1,
+            "defaultValue": {
+                "=": "undefined"
+            },
             "description": "The time estimated in the manufacturing plan this task should take to execute"
         }
     },
@@ -226,54 +311,156 @@
             "valueType": "date",
             "collectionValueType": "range",
             "isSearchable": true,
-            "defaultValue": {"=": "undefined"},
+            "defaultValue": {
+                "=": "undefined"
+            },
             "description": "The actual time range ofthe execution of this task"
         }
     },
-
     "IssueDescriptor": {
         "object": "./issue.mjson"
     },
-
     "issueTypes": {
         "prototype": "mod/core/meta/property-descriptor",
         "values": {
             "name": "issueTypes",
             "cardinality": -1,
-            "valueDescriptor": {"@": "IssueDescriptor"},
-            "inversePropertyName": "associatedTasks",
-            "description": "The list of Issues configured as types for others a task can have (type as in JS' prototype sense - an object from which others inherits their shape and value)"
+            "valueDescriptor": {
+                "@": "IssueDescriptor"
+            },
+            "description": "Issue kinds expected on this task, e.g. the fault codes of a station's task. No inverse for now. (Kinds are Issues used as types, in JS' prototype sense: an object from which others inherit their shape and values.)"
         }
     },
-
     "issues": {
         "prototype": "mod/core/meta/property-descriptor",
         "values": {
             "name": "issues",
             "cardinality": -1,
-            "valueDescriptor": {"@": "IssueDescriptor"},
-            "inversePropertyName": "associatedTasks",
-            "description": "eventual issues related to the execution of a task"
+            "valueDescriptor": {
+                "@": "IssueDescriptor"
+            },
+            "inversePropertyName": "originatingTask",
+            "description": "Issues raised while this task was being executed: their originatingTask."
         }
     },
-
+    "targetIssue": {
+        "prototype": "mod/core/meta/property-descriptor",
+        "values": {
+            "name": "targetIssue",
+            "valueType": "object",
+            "cardinality": 1,
+            "valueDescriptor": {
+                "@": "IssueDescriptor"
+            },
+            "inversePropertyName": "resolutionTasks",
+            "description": "The issue this task resolves, on the top-level tasks of its resolution plan; their subtasks reach it through parentTask. Usually a plan created from a method template (e.g. PDCA): type is the template."
+        }
+    },
+    "TaskAssignableRoleDescriptor": {
+        "object": "./task-assignable-role.mjson"
+    },
+    "TaskRoleAssignmentDescriptor": {
+        "object": "./task-role-assignment.mjson"
+    },
+    "PartyDescriptor": {
+        "object": "mod/data/model/party/party.mjson"
+    },
+    "ownAssignableRoles": {
+        "prototype": "mod/core/meta/property-descriptor",
+        "values": {
+            "name": "ownAssignableRoles",
+            "valueType": "array",
+            "cardinality": -1,
+            "valueDescriptor": {
+                "@": "TaskAssignableRoleDescriptor"
+            },
+            "inversePropertyName": "task",
+            "description": "Roles defined on this task itself: usually on a template (PDCA's phases: Assignee), sometimes on one task."
+        }
+    },
+    "assignableRoles": {
+        "prototype": "mod/core/meta/property-descriptor",
+        "values": {
+            "name": "assignableRoles",
+            "valueType": "array",
+            "cardinality": -1,
+            "valueDescriptor": {
+                "@": "TaskAssignableRoleDescriptor"
+            },
+            "isSerializable": false,
+            "readOnly": true,
+            "description": "Derived: ownAssignableRoles merged along the type chain, keyed by Role. A role defined closer to the task wins."
+        }
+    },
+    "roleHolders": {
+        "prototype": "mod/core/meta/property-descriptor",
+        "values": {
+            "name": "roleHolders",
+            "valueType": "array",
+            "cardinality": -1,
+            "valueDescriptor": {
+                "@": "TaskRoleAssignmentDescriptor"
+            },
+            "inversePropertyName": "task",
+            "description": "Who held which role on this task, and when: full history, ended rather than deleted."
+        }
+    },
+    "roleHoldersByRole": {
+        "prototype": "mod/core/meta/property-descriptor",
+        "values": {
+            "name": "roleHoldersByRole",
+            "valueType": "object",
+            "collectionValueType": "map",
+            "isSerializable": false,
+            "readOnly": true,
+            "description": "Derived Map<Role, TaskRoleAssignment[]>: current assignments, sorted by ranking."
+        }
+    },
+    "assigneesByRole": {
+        "prototype": "mod/core/meta/property-descriptor",
+        "values": {
+            "name": "assigneesByRole",
+            "valueType": "object",
+            "collectionValueType": "map",
+            "isSerializable": false,
+            "readOnly": true,
+            "description": "Derived Map<Role, Party[]>: the assignees of roleHoldersByRole."
+        }
+    },
+    "assignee": {
+        "prototype": "mod/core/meta/property-descriptor",
+        "values": {
+            "name": "assignee",
+            "valueType": "object",
+            "cardinality": 1,
+            "valueDescriptor": {
+                "@": "PartyDescriptor"
+            },
+            "isSerializable": false,
+            "readOnly": true,
+            "description": "Derived: the current holder of the Assignee role (identifier 'assignee'), the first by ranking."
+        }
+    },
     "backupTasks": {
         "prototype": "mod/core/meta/property-descriptor",
         "values": {
             "name": "backupTasks",
             "cardinality": -1,
-            "valueDescriptor": {"@": "root"},
+            "valueDescriptor": {
+                "@": "root"
+            },
             "inversePropertyName": "backedUpTask",
             "description": "A list of tasks, initially cloned from this task, to be executed at different workstations in the eventuality that this task fails or can't be completed as planned"
         }
     },
-
     "backedUpTask": {
         "prototype": "mod/core/meta/property-descriptor",
         "values": {
             "name": "backedUpTask",
             "cardinality": 1,
-            "valueDescriptor": {"@": "root"},
+            "valueDescriptor": {
+                "@": "root"
+            },
             "inversePropertyName": "backupTasks",
             "description": "The task this task is a backup for"
         }
@@ -287,7 +474,9 @@
             "name": "associatedTools",
             "cardinality": -1,
             "inversePropertyName": "tasks",
-            "valueDescriptor": {"@": "DeviceDescriptor"},
+            "valueDescriptor": {
+                "@": "DeviceDescriptor"
+            },
             "description": "These are really 'specified tools' by a process. For each associatedTool, we need a 'deviceHoldingTaskConfiguration', or associatedConfigurationTools? . Or is a task's associatedTool the ones whose type proprty points to one of the workstation tools, and store the properties needed for that task, overriding the defaults"
         }
     },
@@ -299,7 +488,9 @@
         "values": {
             "name": "associatedToolConfigurations",
             "cardinality": -1,
-            "valueDescriptor": {"@": "DeviceConfigurationDescriptor"},
+            "valueDescriptor": {
+                "@": "DeviceConfigurationDescriptor"
+            },
             "description": "The concrete tools selected for that task and their configuration"
         }
     },
@@ -309,7 +500,9 @@
             "name": "activeTools",
             "cardinality": -1,
             "inversePropertyName": "tasks",
-            "valueDescriptor": {"@": "DeviceDescriptor"},
+            "valueDescriptor": {
+                "@": "DeviceDescriptor"
+            },
             "description": "the devices expected to be used as tools to accomplish a task"
         }
     },
@@ -319,7 +512,9 @@
             "name": "backupTools",
             "cardinality": -1,
             "inversePropertyName": "tasks",
-            "valueDescriptor": {"@": "DeviceDescriptor"},
+            "valueDescriptor": {
+                "@": "DeviceDescriptor"
+            },
             "description": "the backup devices expected to be used as tools to accomplish a task in case active tools can't be used"
         }
     },
@@ -331,7 +526,9 @@
         "values": {
             "name": "associatedParts",
             "cardinality": -1,
-            "valueDescriptor": {"@": "PartDescriptor"},
+            "valueDescriptor": {
+                "@": "PartDescriptor"
+            },
             "description": "The parts needed to commplete the task. We might want to re-visit the name."
         }
     }

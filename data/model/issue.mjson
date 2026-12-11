@@ -3,19 +3,127 @@
         "prototype": "mod/core/meta/module-object-descriptor",
         "values": {
             "name": "Issue",
+            "description": "Something wrong that needs attention: a quality concern, an equipment fault, a safety incident. Kinds of issues (Quality concern > EOL concern > 'Door seal gap, LH front', a fault code) are Issues too, used as types (isType), the way quantity types are Quantities: an occurrence's type is its kind. A kind declares the severity, priority and resolution status values its occurrences can take; the closest kind declaring a list wins. Its existenceTimeRange is its lifetime: from detection to resolution, open-ended while unresolved; for a machine fault, its length is the downtime. Who does what on it (Assignee, Reviewer, Tester, Responsible party) are roles: kinds define them (IssueAssignableRole), occurrences record who held them and when (IssueRoleAssignment). assignee and responsibleParty are the current holders of those two roles. Escalating means assigning it to a governing structure (a control center, a review board) with an IssueEscalation; its board shows it while it, or a person in the organization it governs, is the assignee. Resolving it is a plan of tasks (resolutionTasks), usually created from a method template such as PDCA.",
             "propertyDescriptors": [
-                {"@": "title"},
-                {"@": "subjects"},
-                {"@": "possibleSeverityValues"},
-                {"@": "severity"},
-                {"@": "possiblePriorityValues"},
-                {"@": "priority"},
-                {"@": "possibleResolutionStatusValues"},
-                {"@": "resolutionStatus"},
-                {"@": "assignee"},
-                {"@": "associatedTasks"},
-                {"@": "attachments"},
-                {"@": "comments"}
+                {
+                    "@": "title"
+                },
+                {
+                    "@": "code"
+                },
+                {
+                    "@": "type"
+                },
+                {
+                    "@": "typeInstances"
+                },
+                {
+                    "@": "typeChain"
+                },
+                {
+                    "@": "subjects"
+                },
+                {
+                    "@": "originatingTask"
+                },
+                {
+                    "@": "reportingParty"
+                },
+                {
+                    "@": "reportingChannel"
+                },
+                {
+                    "@": "reportingApplication"
+                },
+                {
+                    "@": "ownAssignableRoles"
+                },
+                {
+                    "@": "assignableRoles"
+                },
+                {
+                    "@": "roleHolders"
+                },
+                {
+                    "@": "roleHoldersByRole"
+                },
+                {
+                    "@": "assigneesByRole"
+                },
+                {
+                    "@": "assignee"
+                },
+                {
+                    "@": "responsibleParty"
+                },
+                {
+                    "@": "escalations"
+                },
+                {
+                    "@": "currentEscalation"
+                },
+                {
+                    "@": "overseeingGoverningStructure"
+                },
+                {
+                    "@": "ownPossibleSeverityValues"
+                },
+                {
+                    "@": "possibleSeverityValues"
+                },
+                {
+                    "@": "severity"
+                },
+                {
+                    "@": "ownPossiblePriorityValues"
+                },
+                {
+                    "@": "possiblePriorityValues"
+                },
+                {
+                    "@": "priority"
+                },
+                {
+                    "@": "ownPossibleResolutionStatusValues"
+                },
+                {
+                    "@": "possibleResolutionStatusValues"
+                },
+                {
+                    "@": "resolutionStatus"
+                },
+                {
+                    "@": "resolutionTasks"
+                },
+                {
+                    "@": "resolutionMethod"
+                },
+                {
+                    "@": "currentResolutionPhase"
+                },
+                {
+                    "@": "attachments"
+                },
+                {
+                    "@": "comments"
+                }
+            ],
+            "validationRules": [
+                {
+                    "@": "severityAllowedRule"
+                },
+                {
+                    "@": "priorityAllowedRule"
+                },
+                {
+                    "@": "resolutionStatusAllowedRule"
+                },
+                {
+                    "@": "roleHoldersWithinMaximumRule"
+                },
+                {
+                    "@": "escalationPathCoherentRule"
+                }
             ],
             "objectDescriptorModule": {
                 "%": "./issue.mjson"
@@ -24,46 +132,318 @@
             "module": {
                 "%": "./issue"
             },
-            "object":{"@": "Issue"},
-            "parent":{"@": "DataObjectDescriptor"}
+            "object": {
+                "@": "IssuePrototype"
+            },
+            "parent": {
+                "@": "DataObjectDescriptor"
+            }
         }
     },
-
-    "Issue": {
+    "IssuePrototype": {
         "object": "./issue"
     },
-
     "DataObjectDescriptor": {
         "object": "mod/data/model/data-object.mjson"
     },
-
+    "PartyDescriptor": {
+        "object": "mod/data/model/party/party.mjson"
+    },
+    "OrganizationGoverningStructureDescriptor": {
+        "object": "mod/data/model/party/organization-governing-structure.mjson"
+    },
+    "ApplicationDescriptor": {
+        "object": "mod/data/model/app/application.mjson"
+    },
+    "IssueEscalationDescriptor": {
+        "object": "./issue-escalation.mjson"
+    },
+    "IssueAssignableRoleDescriptor": {
+        "object": "./issue-assignable-role.mjson"
+    },
+    "IssueRoleAssignmentDescriptor": {
+        "object": "./issue-role-assignment.mjson"
+    },
+    "TaskDescriptor": {
+        "object": "./task.mjson"
+    },
+    "DigitalAssetDescriptor": {
+        "object": "mod/data/model/digital-asset.mjson"
+    },
+    "MessageDescriptor": {
+        "object": "./messaging/message.mjson"
+    },
     "title": {
         "prototype": "mod/core/meta/property-descriptor",
         "values": {
             "name": "title",
             "valueType": "string",
             "isLocalizable": true,
-            "isSearchable": true
+            "isSearchable": true,
+            "cardinality": 1,
+            "description": "User-facing title. On a kind: what it is, e.g. 'Door seal gap, LH front'. Occurrences usually leave it unset and show their kind's (type.title)."
+        }
+    },
+    "code": {
+        "prototype": "mod/core/meta/property-descriptor",
+        "values": {
+            "name": "code",
+            "valueType": "string",
+            "isSearchable": true,
+            "cardinality": 1,
+            "description": "The code the source system uses, mostly on kinds: a fault code (E-1234), a concern code. Unlike originId, not a primary key."
+        }
+    },
+    "type": {
+        "prototype": "mod/core/meta/property-descriptor",
+        "values": {
+            "name": "type",
+            "valueType": "object",
+            "cardinality": 1,
+            "valueDescriptor": {
+                "@": "root"
+            },
+            "inversePropertyName": "typeInstances",
+            "description": "The kind this issue is an occurrence of, or for a kind, the kind it specializes (EOL concern -> Quality concern). Unset only on root kinds."
+        }
+    },
+    "typeInstances": {
+        "prototype": "mod/core/meta/property-descriptor",
+        "values": {
+            "name": "typeInstances",
+            "valueType": "array",
+            "cardinality": -1,
+            "valueDescriptor": {
+                "@": "root"
+            },
+            "inversePropertyName": "type",
+            "description": "Occurrences of this kind, and kinds specializing it (subtypes are the ones with isType)."
+        }
+    },
+    "typeChain": {
+        "prototype": "mod/core/meta/property-descriptor",
+        "values": {
+            "name": "typeChain",
+            "valueType": "array",
+            "cardinality": -1,
+            "valueDescriptor": {
+                "@": "root"
+            },
+            "isSerializable": false,
+            "readOnly": true,
+            "description": "Derived: type, its type, and so on up to the root kind. 'typeChain.has($kind)' is true for occurrences and subkinds of $kind, e.g. in a performanceValueConstraint."
         }
     },
     "subjects": {
         "prototype": "mod/core/meta/property-descriptor",
         "values": {
             "name": "subjects",
+            "valueType": "array",
             "cardinality": -1,
-            "inversePropertyName": "subjects",
-            "valueDescriptor": {"@": "DataObjectDescriptor"},
-            "description": "One more things involved in the quality issue."
+            "valueDescriptor": {
+                "@": "DataObjectDescriptor"
+            },
+            "description": "What the issue is about: a vehicle (VIN), a part, a machine, a person. Any DataObject, so no inverse."
+        }
+    },
+    "originatingTask": {
+        "prototype": "mod/core/meta/property-descriptor",
+        "values": {
+            "name": "originatingTask",
+            "valueType": "object",
+            "cardinality": 1,
+            "valueDescriptor": {
+                "@": "TaskDescriptor"
+            },
+            "inversePropertyName": "issues",
+            "description": "The task being executed when the issue was raised, e.g. a station's task. Unset for issues not raised during a task."
+        }
+    },
+    "reportingParty": {
+        "prototype": "mod/core/meta/property-descriptor",
+        "values": {
+            "name": "reportingParty",
+            "valueType": "object",
+            "cardinality": 1,
+            "valueDescriptor": {
+                "@": "PartyDescriptor"
+            },
+            "isSearchable": true,
+            "description": "Who reported the issue, usually a person, whose work is usually where the problem happens. Doesn't change: a fact, not a role."
+        }
+    },
+    "reportingChannel": {
+        "prototype": "mod/core/meta/property-descriptor",
+        "values": {
+            "name": "reportingChannel",
+            "valueType": "string",
+            "cardinality": 1,
+            "isSearchable": true,
+            "description": "How the issue was reported, as a stable key: e.g. 'mobile', 'web', 'phone', 'email', 'automatic' (raised by a machine or a sensor)."
+        }
+    },
+    "reportingApplication": {
+        "prototype": "mod/core/meta/property-descriptor",
+        "values": {
+            "name": "reportingApplication",
+            "valueType": "object",
+            "cardinality": 1,
+            "valueDescriptor": {
+                "@": "ApplicationDescriptor"
+            },
+            "description": "The application the issue was reported with, when known, e.g. FPS+ mobile."
+        }
+    },
+    "ownAssignableRoles": {
+        "prototype": "mod/core/meta/property-descriptor",
+        "values": {
+            "name": "ownAssignableRoles",
+            "valueType": "array",
+            "cardinality": -1,
+            "valueDescriptor": {
+                "@": "IssueAssignableRoleDescriptor"
+            },
+            "inversePropertyName": "issue",
+            "description": "Roles defined on this issue itself: usually on a kind (Quality concern: Assignee, Reviewer, Tester, Responsible party), sometimes on one occurrence."
+        }
+    },
+    "assignableRoles": {
+        "prototype": "mod/core/meta/property-descriptor",
+        "values": {
+            "name": "assignableRoles",
+            "valueType": "array",
+            "cardinality": -1,
+            "valueDescriptor": {
+                "@": "IssueAssignableRoleDescriptor"
+            },
+            "isSerializable": false,
+            "readOnly": true,
+            "description": "Derived: ownAssignableRoles merged along the type chain, keyed by Role. A role defined closer to the issue wins."
+        }
+    },
+    "roleHolders": {
+        "prototype": "mod/core/meta/property-descriptor",
+        "values": {
+            "name": "roleHolders",
+            "valueType": "array",
+            "cardinality": -1,
+            "valueDescriptor": {
+                "@": "IssueRoleAssignmentDescriptor"
+            },
+            "inversePropertyName": "issue",
+            "description": "Who held which role on this issue, and when: full history, ended rather than deleted."
+        }
+    },
+    "roleHoldersByRole": {
+        "prototype": "mod/core/meta/property-descriptor",
+        "values": {
+            "name": "roleHoldersByRole",
+            "valueType": "object",
+            "collectionValueType": "map",
+            "isSerializable": false,
+            "readOnly": true,
+            "description": "Derived Map<Role, IssueRoleAssignment[]>: current assignments (existenceTimeRange contains DataObject's date), sorted by ranking."
+        }
+    },
+    "assigneesByRole": {
+        "prototype": "mod/core/meta/property-descriptor",
+        "values": {
+            "name": "assigneesByRole",
+            "valueType": "object",
+            "collectionValueType": "map",
+            "isSerializable": false,
+            "readOnly": true,
+            "description": "Derived Map<Role, Party[]>: the assignees of roleHoldersByRole."
+        }
+    },
+    "assignee": {
+        "prototype": "mod/core/meta/property-descriptor",
+        "values": {
+            "name": "assignee",
+            "valueType": "object",
+            "cardinality": 1,
+            "valueDescriptor": {
+                "@": "PartyDescriptor"
+            },
+            "isSerializable": false,
+            "readOnly": true,
+            "description": "Derived: the current holder of the Assignee role (identifier 'assignee'), the first by ranking. Unset when nobody holds it."
+        }
+    },
+    "responsibleParty": {
+        "prototype": "mod/core/meta/property-descriptor",
+        "values": {
+            "name": "responsibleParty",
+            "valueType": "object",
+            "cardinality": 1,
+            "valueDescriptor": {
+                "@": "PartyDescriptor"
+            },
+            "isSerializable": false,
+            "readOnly": true,
+            "description": "Derived: the current holder of the Responsible party role (identifier 'responsibleParty'): the party the issue is charged to and counted for, e.g. Zone 3 or a supplier. Recharging ends one assignment and starts the next, so the history shows who was responsible when. Not where it was found: that's usually its kind (EOL, FCPA)."
+        }
+    },
+    "escalations": {
+        "prototype": "mod/core/meta/property-descriptor",
+        "values": {
+            "name": "escalations",
+            "valueType": "array",
+            "cardinality": -1,
+            "valueDescriptor": {
+                "@": "IssueEscalationDescriptor"
+            },
+            "isSerializable": false,
+            "readOnly": true,
+            "description": "Derived: the IssueEscalations among roleHolders, in order: the escalation history."
+        }
+    },
+    "currentEscalation": {
+        "prototype": "mod/core/meta/property-descriptor",
+        "values": {
+            "name": "currentEscalation",
+            "valueType": "object",
+            "cardinality": 1,
+            "valueDescriptor": {
+                "@": "IssueEscalationDescriptor"
+            },
+            "isSerializable": false,
+            "readOnly": true,
+            "description": "Derived: the current escalation, if the current assignee was reached by one."
+        }
+    },
+    "overseeingGoverningStructure": {
+        "prototype": "mod/core/meta/property-descriptor",
+        "values": {
+            "name": "overseeingGoverningStructure",
+            "valueType": "object",
+            "cardinality": 1,
+            "valueDescriptor": {
+                "@": "OrganizationGoverningStructureDescriptor"
+            },
+            "isSerializable": false,
+            "readOnly": true,
+            "description": "Derived: the governing structure whose board shows the issue: the assignee if it's one, else the structure governing the assignee's organization (through the assignee's current employment position), or the closest one above it. A board rolling up shows the issues of the structures below it too."
+        }
+    },
+    "ownPossibleSeverityValues": {
+        "prototype": "mod/core/meta/property-descriptor",
+        "values": {
+            "name": "ownPossibleSeverityValues",
+            "valueType": "string",
+            "cardinality": -1,
+            "description": "On kinds: the severity values its occurrences and subkinds can take, as stable keys (labels are translated separately), e.g. ['critical', 'major', 'minor'], most severe first. Order matters: it's the rank. Stored as text[]."
         }
     },
     "possibleSeverityValues": {
         "prototype": "mod/core/meta/property-descriptor",
         "values": {
             "name": "possibleSeverityValues",
-            "cardinality": -1,
             "valueType": "string",
-            "isLocalizable": true,
-            "description": "The list of values the severity property can take"
+            "cardinality": -1,
+            "isSerializable": false,
+            "readOnly": true,
+            "description": "Derived: the closest ownPossibleSeverityValues along the type chain, starting with this issue. Not merged, so an ordered list stays ordered."
         }
     },
     "severity": {
@@ -71,18 +451,29 @@
         "values": {
             "name": "severity",
             "valueType": "string",
-            "isLocalizable": true,
-            "isSearchable": true
+            "cardinality": 1,
+            "isSearchable": true,
+            "description": "One of possibleSeverityValues, as a stable key. Reading it returns this issue's value, else its kind's (a fault code's default severity)."
+        }
+    },
+    "ownPossiblePriorityValues": {
+        "prototype": "mod/core/meta/property-descriptor",
+        "values": {
+            "name": "ownPossiblePriorityValues",
+            "valueType": "string",
+            "cardinality": -1,
+            "description": "On kinds: the priority values its occurrences and subkinds can take, as stable keys (labels are translated separately), e.g. ['high', 'medium', 'low'], highest first. Order matters: it's the rank. Stored as text[]."
         }
     },
     "possiblePriorityValues": {
         "prototype": "mod/core/meta/property-descriptor",
         "values": {
             "name": "possiblePriorityValues",
-            "cardinality": -1,
             "valueType": "string",
-            "isLocalizable": true,
-            "description": "The list of values the priority property can take"
+            "cardinality": -1,
+            "isSerializable": false,
+            "readOnly": true,
+            "description": "Derived: the closest ownPossiblePriorityValues along the type chain, starting with this issue. Not merged, so an ordered list stays ordered."
         }
     },
     "priority": {
@@ -90,17 +481,29 @@
         "values": {
             "name": "priority",
             "valueType": "string",
-            "isLocalizable": true,
-            "isSearchable": true
+            "cardinality": 1,
+            "isSearchable": true,
+            "description": "One of possiblePriorityValues, as a stable key. Reading it returns this issue's value, else its kind's (a fault code's default priority)."
+        }
+    },
+    "ownPossibleResolutionStatusValues": {
+        "prototype": "mod/core/meta/property-descriptor",
+        "values": {
+            "name": "ownPossibleResolutionStatusValues",
+            "valueType": "string",
+            "cardinality": -1,
+            "description": "On kinds: the resolutionStatus values its occurrences and subkinds can take, as stable keys (labels are translated separately), in workflow order, e.g. ['open', 'contained', 'resolved', 'closed']. Order matters: it's the rank. Stored as text[]."
         }
     },
     "possibleResolutionStatusValues": {
         "prototype": "mod/core/meta/property-descriptor",
         "values": {
             "name": "possibleResolutionStatusValues",
-            "cardinality": -1,
             "valueType": "string",
-            "isLocalizable": true
+            "cardinality": -1,
+            "isSerializable": false,
+            "readOnly": true,
+            "description": "Derived: the closest ownPossibleResolutionStatusValues along the type chain, starting with this issue. Not merged, so an ordered list stays ordered."
         }
     },
     "resolutionStatus": {
@@ -108,55 +511,180 @@
         "values": {
             "name": "resolutionStatus",
             "valueType": "string",
-            "isLocalizable": true,
-            "isSearchable": true
-        }
-    },
-    "PersonDescriptor": {
-        "object": "./party/person.mjson"
-    },
-    "assignee": {
-        "prototype": "mod/core/meta/property-descriptor",
-        "values": {
-            "name": "assignee",
             "cardinality": 1,
-            "valueDescriptor": {"@": "PersonDescriptor"},
-            "inversePropertyName": "assignedQualityIssues"
+            "isSearchable": true,
+            "description": "One of possibleResolutionStatusValues, as a stable key. Reading it returns this issue's value, else its kind's (a fault code's default resolutionStatus)."
         }
     },
-    "TaskDescriptor": {
-        "object": "./task.mjson"
-    },
-    "associatedTasks": {
+    "resolutionTasks": {
         "prototype": "mod/core/meta/property-descriptor",
         "values": {
-            "name": "associatedTasks",
+            "name": "resolutionTasks",
+            "valueType": "array",
             "cardinality": -1,
-            "valueDescriptor": {"@": "TaskDescriptor"},
-            "inversePropertyName": "issues"
+            "valueDescriptor": {
+                "@": "TaskDescriptor"
+            },
+            "inversePropertyName": "targetIssue",
+            "description": "The top-level tasks of the plan resolving this issue, e.g. a PDCA plan whose subtasks are its phases, containment (ICA) and permanent corrective actions (PCA) among them. Owned by the issue. Dates and estimates are read from them: the plan's planned end is the target date."
         }
     },
-    "DigitalAssetDescriptor": {
-        "object": "mod/data/model/digital-asset.mjson"
+    "resolutionMethod": {
+        "prototype": "mod/core/meta/property-descriptor",
+        "values": {
+            "name": "resolutionMethod",
+            "valueType": "object",
+            "cardinality": 1,
+            "valueDescriptor": {
+                "@": "TaskDescriptor"
+            },
+            "description": "The method template (a Task with isType, e.g. PDCA) resolution plans are created from. Usually set on kinds. Reading it returns this issue's value, else its kind's."
+        }
+    },
+    "currentResolutionPhase": {
+        "prototype": "mod/core/meta/property-descriptor",
+        "values": {
+            "name": "currentResolutionPhase",
+            "valueType": "object",
+            "cardinality": 1,
+            "valueDescriptor": {
+                "@": "TaskDescriptor"
+            },
+            "isSerializable": false,
+            "readOnly": true,
+            "description": "Derived: the first phase (subtask of the first resolution task, in execution order) that isn't completed, e.g. 'Do'. Its type is the template's phase, which gives the PDCA status."
+        }
     },
     "attachments": {
         "prototype": "mod/core/meta/property-descriptor",
         "values": {
             "name": "attachments",
+            "valueType": "array",
             "cardinality": -1,
-            "valueDescriptor": {"@": "DigitalAssetDescriptor"}
+            "valueDescriptor": {
+                "@": "DigitalAssetDescriptor"
+            }
         }
-    },
-    "MessageDescriptor": {
-        "object": "./messaging/message.mjson"
     },
     "comments": {
         "prototype": "mod/core/meta/property-descriptor",
         "values": {
             "name": "comments",
+            "valueType": "array",
             "cardinality": -1,
-            "valueDescriptor": {"@": "MessageDescriptor"}
+            "valueDescriptor": {
+                "@": "MessageDescriptor"
+            }
+        }
+    },
+    "severityAllowedRule": {
+        "prototype": "mod/core/meta/expression-validation-rule",
+        "values": {
+            "name": "severityAllowed",
+            "message": "The severity isn't one of the values its kind allows (possibleSeverityValues).",
+            "owner": {
+                "@": "root"
+            },
+            "severity": {
+                "=": "Severity.Error"
+            },
+            "criteria": {
+                "@": "severityAllowedCriteria"
+            }
+        }
+    },
+    "severityAllowedCriteria": {
+        "prototype": "mod/core/criteria",
+        "values": {
+            "expression": "!severity || possibleSeverityValues.length == 0 || possibleSeverityValues.has(severity)"
+        }
+    },
+    "priorityAllowedRule": {
+        "prototype": "mod/core/meta/expression-validation-rule",
+        "values": {
+            "name": "priorityAllowed",
+            "message": "The priority isn't one of the values its kind allows (possiblePriorityValues).",
+            "owner": {
+                "@": "root"
+            },
+            "severity": {
+                "=": "Severity.Error"
+            },
+            "criteria": {
+                "@": "priorityAllowedCriteria"
+            }
+        }
+    },
+    "priorityAllowedCriteria": {
+        "prototype": "mod/core/criteria",
+        "values": {
+            "expression": "!priority || possiblePriorityValues.length == 0 || possiblePriorityValues.has(priority)"
+        }
+    },
+    "resolutionStatusAllowedRule": {
+        "prototype": "mod/core/meta/expression-validation-rule",
+        "values": {
+            "name": "resolutionStatusAllowed",
+            "message": "The resolution status isn't one of the values its kind allows (possibleResolutionStatusValues).",
+            "owner": {
+                "@": "root"
+            },
+            "severity": {
+                "=": "Severity.Error"
+            },
+            "criteria": {
+                "@": "resolutionStatusAllowedCriteria"
+            }
+        }
+    },
+    "resolutionStatusAllowedCriteria": {
+        "prototype": "mod/core/criteria",
+        "values": {
+            "expression": "!resolutionStatus || possibleResolutionStatusValues.length == 0 || possibleResolutionStatusValues.has(resolutionStatus)"
+        }
+    },
+    "roleHoldersWithinMaximumRule": {
+        "prototype": "mod/core/meta/expression-validation-rule",
+        "values": {
+            "name": "roleHoldersWithinMaximum",
+            "message": "More parties hold a role on this issue at the same time than the role allows (participantCardinalityRange).",
+            "owner": {
+                "@": "root"
+            },
+            "severity": {
+                "=": "Severity.Error"
+            },
+            "criteria": {
+                "@": "roleHoldersWithinMaximumCriteria"
+            }
+        }
+    },
+    "roleHoldersWithinMaximumCriteria": {
+        "prototype": "mod/core/criteria",
+        "values": {
+            "expression": "!roleHolders || overfilledRoles.length == 0"
+        }
+    },
+    "escalationPathCoherentRule": {
+        "prototype": "mod/core/meta/expression-validation-rule",
+        "values": {
+            "name": "escalationPathCoherent",
+            "message": "Each governing structure this issue is assigned to must be above or below the previous one, in the governing structures' tree.",
+            "owner": {
+                "@": "root"
+            },
+            "severity": {
+                "=": "Severity.Error"
+            },
+            "criteria": {
+                "@": "escalationPathCoherentCriteria"
+            }
+        }
+    },
+    "escalationPathCoherentCriteria": {
+        "prototype": "mod/core/criteria",
+        "values": {
+            "expression": "!roleHolders || isEscalationPathCoherent"
         }
     }
-
 }

@@ -1,0 +1,244 @@
+{
+    "root": {
+        "prototype": "mod/core/meta/module-object-descriptor",
+        "values": {
+            "name": "IssueRoleAssignment",
+            "description": "A party (the assignee) holding a role on an issue, for a period: e.g. Pat is Reviewer of 'Door seal gap' on VIN 1FT... from 8 to 10 December; Zone 3 is its Responsible party. Ended, not deleted: existenceTimeRange (inherited from DataObject) keeps the history. assignee, ranking and isSingleHolder come from RoleAssignment.",
+            "propertyDescriptors": [
+                {
+                    "@": "issue"
+                },
+                {
+                    "@": "issueAssignableRole"
+                },
+                {
+                    "@": "role"
+                }
+            ],
+            "validationRules": [
+                {
+                    "@": "issueMatchesRoleRule"
+                },
+                {
+                    "@": "assigneeClassAllowedRule"
+                },
+                {
+                    "@": "assignmentClassAllowedRule"
+                },
+                {
+                    "@": "rankingRequiredRule"
+                },
+                {
+                    "@": "kindHasNoAssignmentsRule"
+                },
+                {
+                    "@": "governingStructureAssignmentIsEscalationRule"
+                }
+            ],
+            "objectDescriptorModule": {
+                "%": "./issue-role-assignment.mjson"
+            },
+            "exportName": "IssueRoleAssignment",
+            "module": {
+                "%": "./issue-role-assignment"
+            },
+            "object": {
+                "@": "IssueRoleAssignmentPrototype"
+            },
+            "parent": {
+                "@": "RoleAssignmentDescriptor"
+            }
+        }
+    },
+    "IssueRoleAssignmentPrototype": {
+        "object": "./issue-role-assignment"
+    },
+    "RoleAssignmentDescriptor": {
+        "object": "mod/data/model/role-assignment.mjson"
+    },
+    "IssueDescriptor": {
+        "object": "./issue.mjson"
+    },
+    "IssueAssignableRoleDescriptor": {
+        "object": "./issue-assignable-role.mjson"
+    },
+    "RoleDescriptor": {
+        "object": "mod/data/model/party/role.mjson"
+    },
+    "issue": {
+        "prototype": "mod/core/meta/property-descriptor",
+        "values": {
+            "name": "issue",
+            "valueType": "object",
+            "cardinality": 1,
+            "mandatory": true,
+            "valueDescriptor": {
+                "@": "IssueDescriptor"
+            },
+            "inversePropertyName": "roleHolders",
+            "description": "The issue the role is held on: an occurrence, not a kind. The role must be defined on it or on a kind in its type chain."
+        }
+    },
+    "issueAssignableRole": {
+        "prototype": "mod/core/meta/property-descriptor",
+        "values": {
+            "name": "issueAssignableRole",
+            "valueType": "object",
+            "cardinality": 1,
+            "mandatory": true,
+            "valueDescriptor": {
+                "@": "IssueAssignableRoleDescriptor"
+            },
+            "inversePropertyName": "assignments",
+            "description": "The role held. Mandatory, so a role no kind defines can't be assigned."
+        }
+    },
+    "role": {
+        "prototype": "mod/core/meta/property-descriptor",
+        "values": {
+            "name": "role",
+            "valueType": "object",
+            "cardinality": 1,
+            "valueDescriptor": {
+                "@": "RoleDescriptor"
+            },
+            "definition": "issueAssignableRole.role",
+            "description": "Derived, for readability and queries."
+        }
+    },
+    "issueMatchesRoleRule": {
+        "prototype": "mod/core/meta/expression-validation-rule",
+        "values": {
+            "name": "issueMatchesRole",
+            "message": "This role isn't defined for this issue or its kinds.",
+            "owner": {
+                "@": "root"
+            },
+            "severity": {
+                "=": "Severity.Error"
+            },
+            "criteria": {
+                "@": "issueMatchesRoleCriteria"
+            }
+        }
+    },
+    "issueMatchesRoleCriteria": {
+        "prototype": "mod/core/criteria",
+        "values": {
+            "expression": "!issue || !issueAssignableRole || isHeldWithInRoleTypeChain"
+        }
+    },
+    "assigneeClassAllowedRule": {
+        "prototype": "mod/core/meta/expression-validation-rule",
+        "values": {
+            "name": "assigneeClassAllowed",
+            "message": "This kind of party can't hold this role.",
+            "owner": {
+                "@": "root"
+            },
+            "severity": {
+                "=": "Severity.Error"
+            },
+            "criteria": {
+                "@": "assigneeClassAllowedCriteria"
+            }
+        }
+    },
+    "assigneeClassAllowedCriteria": {
+        "prototype": "mod/core/criteria",
+        "values": {
+            "expression": "!assignee || !issueAssignableRole || isAssigneeClassAllowed"
+        }
+    },
+    "assignmentClassAllowedRule": {
+        "prototype": "mod/core/meta/expression-validation-rule",
+        "values": {
+            "name": "assignmentClassAllowed",
+            "message": "This role requires a different kind of assignment.",
+            "owner": {
+                "@": "root"
+            },
+            "severity": {
+                "=": "Severity.Error"
+            },
+            "criteria": {
+                "@": "assignmentClassAllowedCriteria"
+            }
+        }
+    },
+    "assignmentClassAllowedCriteria": {
+        "prototype": "mod/core/criteria",
+        "values": {
+            "expression": "!issueAssignableRole || isAssignmentClassAllowed"
+        }
+    },
+    "rankingRequiredRule": {
+        "prototype": "mod/core/meta/expression-validation-rule",
+        "values": {
+            "name": "rankingRequired",
+            "message": "This role is ranked: a ranking is required.",
+            "owner": {
+                "@": "root"
+            },
+            "severity": {
+                "=": "Severity.Error"
+            },
+            "criteria": {
+                "@": "rankingRequiredCriteria"
+            }
+        }
+    },
+    "rankingRequiredCriteria": {
+        "prototype": "mod/core/criteria",
+        "values": {
+            "expression": "!issueAssignableRole || !issueAssignableRole.isRanked || ranking.defined()"
+        }
+    },
+    "kindHasNoAssignmentsRule": {
+        "prototype": "mod/core/meta/expression-validation-rule",
+        "values": {
+            "name": "kindHasNoAssignments",
+            "message": "A kind of issue can't have role holders: assign the role on an occurrence.",
+            "owner": {
+                "@": "root"
+            },
+            "severity": {
+                "=": "Severity.Error"
+            },
+            "criteria": {
+                "@": "kindHasNoAssignmentsCriteria"
+            }
+        }
+    },
+    "kindHasNoAssignmentsCriteria": {
+        "prototype": "mod/core/criteria",
+        "values": {
+            "expression": "!issue || !issue.isType"
+        }
+    },
+    "OrganizationGoverningStructureDescriptor": {
+        "object": "mod/data/model/party/organization-governing-structure.mjson"
+    },
+    "governingStructureAssignmentIsEscalationRule": {
+        "prototype": "mod/core/meta/expression-validation-rule",
+        "values": {
+            "name": "governingStructureAssignmentIsEscalation",
+            "message": "Assigning an issue to a governing structure is an escalation: use an IssueEscalation.",
+            "owner": {
+                "@": "root"
+            },
+            "severity": {
+                "=": "Severity.Error"
+            },
+            "criteria": {
+                "@": "governingStructureAssignmentIsEscalationCriteria"
+            }
+        }
+    },
+    "governingStructureAssignmentIsEscalationCriteria": {
+        "prototype": "mod/core/criteria",
+        "values": {
+            "expression": "!assignee || isEscalationIfAssignedToGoverningStructure"
+        }
+    }
+}

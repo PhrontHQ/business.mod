@@ -1,9 +1,22 @@
-var DataObject = require("mod/data/model/data-object").DataObject;
+var DataObject = require("mod/data/model/data-object").DataObject,
+    roleAssignment = require("mod/data/model/role-assignment"),
+    assignableRolesAlongTypeChain = roleAssignment.assignableRolesAlongTypeChain,
+    currentAssignmentsByRole = roleAssignment.currentAssignmentsByRole;
 
 /**
  * @class Task
  * @extends DataObject
- * 
+ *
+ * Templates: a Task with isType is a template (e.g. the PDCA method: Plan,
+ * Do, Check, Act as subtasks); a plan created from it has it as its type.
+ *
+ * Issues: issues are raised while a task is executed (issues, inverse
+ * Issue.originatingTask); a resolution plan's top-level tasks resolve an issue
+ * (targetIssue, inverse Issue.resolutionTasks).
+ *
+ * Roles: same shape as Party's and Issue's (ownAssignableRoles,
+ * assignableRoles, roleHolders, roleHoldersByRole, assigneesByRole,
+ * assignee), through the helpers in mod/data/model/role-assignment.
  */
 
 exports.Task = DataObject.specialize(/** @lends Task.prototype */ {
@@ -128,8 +141,8 @@ exports.Task = DataObject.specialize(/** @lends Task.prototype */ {
     },
     
     /**
-     * The list of Issues configured as types for others a task can have (type as in JS' prototype sense 
-     * - an object from which others inherits their shape and value)
+     * Issue kinds expected on this task, e.g. the fault codes of a station's
+     * task. No inverse for now.
      * @property {Issue[]} value
      * @default undefined
      */
@@ -138,12 +151,93 @@ exports.Task = DataObject.specialize(/** @lends Task.prototype */ {
     },
 
     /**
-     * eventual issues related to the execution of a task
+     * Issues raised while this task was being executed (inverse of
+     * Issue.originatingTask).
      * @property {Issue[]} value
      * @default undefined
      */
     issues: {
         value: undefined
-    }    
-    
+    },
+
+    /**
+     * The issue this task resolves, on the top-level tasks of a resolution
+     * plan (inverse of Issue.resolutionTasks).
+     * @property {Issue} value
+     * @default undefined
+     */
+    targetIssue: {
+        value: undefined
+    },
+
+    /**
+     * Roles defined on this task itself, usually on a template.
+     * @property {TaskAssignableRole[]} value
+     * @default undefined
+     */
+    ownAssignableRoles: {
+        value: undefined
+    },
+
+    /**
+     * Who held which role on this task, and when: full history.
+     * @property {TaskRoleAssignment[]} value
+     * @default undefined
+     */
+    roleHolders: {
+        value: undefined
+    },
+
+    /**
+     * ownAssignableRoles merged along the type chain, keyed by Role: a role
+     * defined closer to the task wins. ownAssignableRoles must be fetched
+     * along the type chain first.
+     * @property {TaskAssignableRole[]} value
+     */
+    assignableRoles: {
+        get: function () {
+            return assignableRolesAlongTypeChain(this, "ownAssignableRoles");
+        }
+    },
+
+    /**
+     * Current assignments by Role, sorted by ranking. roleHolders must be
+     * fetched first.
+     * @property {Map<Role, TaskRoleAssignment[]>} value
+     */
+    roleHoldersByRole: {
+        get: function () {
+            return currentAssignmentsByRole(this.roleHolders, this.date || new Date());
+        }
+    },
+
+    /**
+     * @property {Map<Role, Party[]>} value
+     */
+    assigneesByRole: {
+        get: function () {
+            var map = new Map();
+            this.roleHoldersByRole.forEach(function (assignments, role) {
+                map.set(role, assignments.map(function (assignment) {
+                    return assignment.assignee;
+                }));
+            });
+            return map;
+        }
+    },
+
+    /**
+     * The current holder of the Assignee role (identifier "assignee").
+     * @property {Party|undefined} value
+     */
+    assignee: {
+        get: function () {
+            var found;
+            this.assigneesByRole.forEach(function (assignees, role) {
+                if (!found && role && role.identifier === "assignee") found = assignees[0];
+            });
+            return found;
+        }
+    }
+
 });

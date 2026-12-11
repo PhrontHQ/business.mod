@@ -1,0 +1,99 @@
+{
+    "root": {
+        "prototype": "mod/core/meta/module-object-descriptor",
+        "values": {
+            "name": "TaskAssignableRole",
+            "description": "A role parties can hold on a task (Assignee...), usually defined on a template (e.g. a PDCA phase) for all tasks created from it; the closest definition of a Role wins (Task.assignableRoles). How many may hold it, ranking, allowed classes and rules come from AssignableRole.",
+            "propertyDescriptors": [
+                {
+                    "@": "task"
+                },
+                {
+                    "@": "type"
+                },
+                {
+                    "@": "typeInstances"
+                },
+                {
+                    "@": "assignments"
+                }
+            ],
+            "objectDescriptorModule": {
+                "%": "./task-assignable-role.mjson"
+            },
+            "exportName": "TaskAssignableRole",
+            "module": {
+                "%": "./task-assignable-role"
+            },
+            "object": {
+                "@": "TaskAssignableRolePrototype"
+            },
+            "parent": {
+                "@": "AssignableRoleDescriptor"
+            }
+        }
+    },
+    "TaskAssignableRolePrototype": {
+        "object": "./task-assignable-role"
+    },
+    "AssignableRoleDescriptor": {
+        "object": "mod/data/model/assignable-role.mjson"
+    },
+    "TaskDescriptor": {
+        "object": "./task.mjson"
+    },
+    "TaskRoleAssignmentDescriptor": {
+        "object": "./task-role-assignment.mjson"
+    },
+    "task": {
+        "prototype": "mod/core/meta/property-descriptor",
+        "values": {
+            "name": "task",
+            "valueType": "object",
+            "cardinality": 1,
+            "mandatory": true,
+            "valueDescriptor": {
+                "@": "TaskDescriptor"
+            },
+            "inversePropertyName": "ownAssignableRoles",
+            "description": "The task the role is defined on: usually a template, sometimes one task."
+        }
+    },
+    "type": {
+        "prototype": "mod/core/meta/property-descriptor",
+        "values": {
+            "name": "type",
+            "valueType": "object",
+            "cardinality": 1,
+            "valueDescriptor": {
+                "@": "root"
+            },
+            "inversePropertyName": "typeInstances",
+            "description": "A role defined lower can inherit from a role defined on a template. Reading participantCardinalityRange, isRanked, assignmentDescriptor, assigneeDescriptors or rules returns this role's own value, else this type's."
+        }
+    },
+    "typeInstances": {
+        "prototype": "mod/core/meta/property-descriptor",
+        "values": {
+            "name": "typeInstances",
+            "valueType": "array",
+            "cardinality": -1,
+            "valueDescriptor": {
+                "@": "root"
+            },
+            "inversePropertyName": "type"
+        }
+    },
+    "assignments": {
+        "prototype": "mod/core/meta/property-descriptor",
+        "values": {
+            "name": "assignments",
+            "valueType": "array",
+            "cardinality": -1,
+            "valueDescriptor": {
+                "@": "TaskRoleAssignmentDescriptor"
+            },
+            "inversePropertyName": "taskAssignableRole"
+        }
+    }
+}

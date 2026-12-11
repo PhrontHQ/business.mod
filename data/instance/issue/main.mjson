@@ -1,0 +1,338 @@
+{
+    "root": {
+        "value": {
+            "qualityConcern": {
+                "@": "qualityConcern"
+            },
+            "equipmentFault": {
+                "@": "equipmentFault"
+            },
+            "safetyIncident": {
+                "@": "safetyIncident"
+            }
+        }
+    },
+    "rolesByIdentifier": {
+        "object": "../role/main.mjson"
+    },
+    "PersonDescriptor": {
+        "object": "../../model/party/person.mjson"
+    },
+    "OrganizationGoverningStructureDescriptor": {
+        "object": "mod/data/model/party/organization-governing-structure.mjson"
+    },
+    "tasksByIdentifier": {
+        "object": "../task/main.mjson"
+    },
+    "zeroToOne": {
+        "prototype": "mod/core/range",
+        "values": {
+            "begin": 0,
+            "end": 1,
+            "bounds": "[]"
+        }
+    },
+    "zeroOrMore": {
+        "prototype": "mod/core/range",
+        "values": {
+            "begin": 0,
+            "end": null,
+            "bounds": "[)"
+        }
+    },
+    "qualityConcern": {
+        "prototype": "../../model/issue",
+        "values": {
+            "uniqueId": "01a25889-e5dd-7d9e-ac39-a3b028553b3a",
+            "identifier": "qualityConcern",
+            "title": "Quality concern",
+            "isType": true,
+            "description": "A product that doesn't meet its specification, wherever it's found.",
+            "ownPossibleSeverityValues": [
+                "critical",
+                "major",
+                "minor"
+            ],
+            "ownPossiblePriorityValues": [
+                "high",
+                "medium",
+                "low"
+            ],
+            "ownPossibleResolutionStatusValues": [
+                "open",
+                "contained",
+                "resolved",
+                "closed"
+            ],
+            "ownAssignableRoles": [
+                {
+                    "@": "qualityConcernAssigneeRole"
+                },
+                {
+                    "@": "qualityConcernReviewerRole"
+                },
+                {
+                    "@": "qualityConcernTesterRole"
+                },
+                {
+                    "@": "qualityConcernResponsiblePartyRole"
+                }
+            ],
+            "resolutionMethod": {
+                "=": "@tasksByIdentifier.pdca"
+            }
+        }
+    },
+    "qualityConcernAssigneeRole": {
+        "prototype": "../../model/issue-assignable-role",
+        "values": {
+            "uniqueId": "01a258af-20f6-780b-b4fb-dc084853e234",
+            "identifier": "qualityConcernAssigneeRole",
+            "issue": {
+                "@": "qualityConcern"
+            },
+            "role": {
+                "=": "@rolesByIdentifier.assignee"
+            },
+            "participantCardinalityRange": {
+                "@": "zeroToOne"
+            },
+            "assigneeDescriptors": [
+                {
+                    "@": "PersonDescriptor"
+                },
+                {
+                    "@": "OrganizationGoverningStructureDescriptor"
+                }
+            ]
+        }
+    },
+    "qualityConcernReviewerRole": {
+        "prototype": "../../model/issue-assignable-role",
+        "values": {
+            "uniqueId": "01a258af-20f7-7e80-a4e0-0887cf949790",
+            "identifier": "qualityConcernReviewerRole",
+            "issue": {
+                "@": "qualityConcern"
+            },
+            "role": {
+                "=": "@rolesByIdentifier.reviewer"
+            },
+            "participantCardinalityRange": {
+                "@": "zeroOrMore"
+            },
+            "assigneeDescriptors": [
+                {
+                    "@": "PersonDescriptor"
+                }
+            ]
+        }
+    },
+    "qualityConcernTesterRole": {
+        "prototype": "../../model/issue-assignable-role",
+        "values": {
+            "uniqueId": "01a258af-20f8-7be4-9efe-0133e2bddfb5",
+            "identifier": "qualityConcernTesterRole",
+            "issue": {
+                "@": "qualityConcern"
+            },
+            "role": {
+                "=": "@rolesByIdentifier.tester"
+            },
+            "participantCardinalityRange": {
+                "@": "zeroOrMore"
+            },
+            "assigneeDescriptors": [
+                {
+                    "@": "PersonDescriptor"
+                }
+            ]
+        }
+    },
+    "qualityConcernResponsiblePartyRole": {
+        "prototype": "../../model/issue-assignable-role",
+        "values": {
+            "uniqueId": "01a258af-20f9-725c-b910-83090ba4556e",
+            "identifier": "qualityConcernResponsiblePartyRole",
+            "issue": {
+                "@": "qualityConcern"
+            },
+            "role": {
+                "=": "@rolesByIdentifier.responsibleParty"
+            },
+            "participantCardinalityRange": {
+                "@": "zeroToOne"
+            }
+        }
+    },
+    "equipmentFault": {
+        "prototype": "../../model/issue",
+        "values": {
+            "uniqueId": "01a25889-e5de-7c1f-944b-6609c37f715c",
+            "identifier": "equipmentFault",
+            "title": "Equipment fault",
+            "isType": true,
+            "description": "Equipment that stops or degrades production. Its existenceTimeRange length is the downtime.",
+            "ownPossibleSeverityValues": [
+                "lineStop",
+                "degraded",
+                "noImpact"
+            ],
+            "ownPossiblePriorityValues": [
+                "high",
+                "medium",
+                "low"
+            ],
+            "ownPossibleResolutionStatusValues": [
+                "active",
+                "cleared"
+            ],
+            "ownAssignableRoles": [
+                {
+                    "@": "equipmentFaultAssigneeRole"
+                },
+                {
+                    "@": "equipmentFaultResponsiblePartyRole"
+                }
+            ],
+            "resolutionMethod": {
+                "=": "@tasksByIdentifier.pdca"
+            }
+        }
+    },
+    "equipmentFaultAssigneeRole": {
+        "prototype": "../../model/issue-assignable-role",
+        "values": {
+            "uniqueId": "01a258af-20fa-7843-9af5-8f0fc6491676",
+            "identifier": "equipmentFaultAssigneeRole",
+            "issue": {
+                "@": "equipmentFault"
+            },
+            "role": {
+                "=": "@rolesByIdentifier.assignee"
+            },
+            "participantCardinalityRange": {
+                "@": "zeroToOne"
+            },
+            "assigneeDescriptors": [
+                {
+                    "@": "PersonDescriptor"
+                },
+                {
+                    "@": "OrganizationGoverningStructureDescriptor"
+                }
+            ]
+        }
+    },
+    "equipmentFaultResponsiblePartyRole": {
+        "prototype": "../../model/issue-assignable-role",
+        "values": {
+            "uniqueId": "01a258af-20fb-7204-9042-aa5c293a23ff",
+            "identifier": "equipmentFaultResponsiblePartyRole",
+            "issue": {
+                "@": "equipmentFault"
+            },
+            "role": {
+                "=": "@rolesByIdentifier.responsibleParty"
+            },
+            "participantCardinalityRange": {
+                "@": "zeroToOne"
+            }
+        }
+    },
+    "safetyIncident": {
+        "prototype": "../../model/issue",
+        "values": {
+            "uniqueId": "01a25889-e5df-7d32-b92c-dd460427bfbf",
+            "identifier": "safetyIncident",
+            "title": "Safety incident",
+            "isType": true,
+            "description": "An injury, illness, near miss or unsafe condition.",
+            "ownPossiblePriorityValues": [
+                "high",
+                "medium",
+                "low"
+            ],
+            "ownPossibleResolutionStatusValues": [
+                "reported",
+                "underInvestigation",
+                "closed"
+            ],
+            "ownAssignableRoles": [
+                {
+                    "@": "safetyIncidentAssigneeRole"
+                },
+                {
+                    "@": "safetyIncidentReviewerRole"
+                },
+                {
+                    "@": "safetyIncidentResponsiblePartyRole"
+                }
+            ],
+            "resolutionMethod": {
+                "=": "@tasksByIdentifier.pdca"
+            }
+        }
+    },
+    "safetyIncidentAssigneeRole": {
+        "prototype": "../../model/issue-assignable-role",
+        "values": {
+            "uniqueId": "01a258af-20fc-770d-b0da-9b22355eb288",
+            "identifier": "safetyIncidentAssigneeRole",
+            "issue": {
+                "@": "safetyIncident"
+            },
+            "role": {
+                "=": "@rolesByIdentifier.assignee"
+            },
+            "participantCardinalityRange": {
+                "@": "zeroToOne"
+            },
+            "assigneeDescriptors": [
+                {
+                    "@": "PersonDescriptor"
+                },
+                {
+                    "@": "OrganizationGoverningStructureDescriptor"
+                }
+            ]
+        }
+    },
+    "safetyIncidentReviewerRole": {
+        "prototype": "../../model/issue-assignable-role",
+        "values": {
+            "uniqueId": "01a258af-20fd-71d7-8607-68a8e8de80da",
+            "identifier": "safetyIncidentReviewerRole",
+            "issue": {
+                "@": "safetyIncident"
+            },
+            "role": {
+                "=": "@rolesByIdentifier.reviewer"
+            },
+            "participantCardinalityRange": {
+                "@": "zeroOrMore"
+            },
+            "assigneeDescriptors": [
+                {
+                    "@": "PersonDescriptor"
+                }
+            ]
+        }
+    },
+    "safetyIncidentResponsiblePartyRole": {
+        "prototype": "../../model/issue-assignable-role",
+        "values": {
+            "uniqueId": "01a258af-20fe-75f1-8d32-dd00e2c1cdac",
+            "identifier": "safetyIncidentResponsiblePartyRole",
+            "issue": {
+                "@": "safetyIncident"
+            },
+            "role": {
+                "=": "@rolesByIdentifier.responsibleParty"
+            },
+            "participantCardinalityRange": {
+                "@": "zeroToOne"
+            }
+        }
+    }
+}
