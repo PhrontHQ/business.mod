@@ -12,8 +12,17 @@
             }
         }
     },
-    "rolesByIdentifier": {
-        "object": "../role/main.mjson"
+    "AssigneeRole": {
+        "object": "mod/data/instance/party/role/assignee.mjson"
+    },
+    "ResponsiblePartyRole": {
+        "object": "mod/data/instance/party/role/responsible-party.mjson"
+    },
+    "ReviewerRole": {
+        "object": "mod/data/instance/party/role/reviewer.mjson"
+    },
+    "TesterRole": {
+        "object": "mod/data/instance/party/role/tester.mjson"
     },
     "PersonDescriptor": {
         "object": "../../model/party/person.mjson"
@@ -92,7 +101,7 @@
                 "@": "qualityConcern"
             },
             "role": {
-                "=": "@rolesByIdentifier.assignee"
+                "@": "AssigneeRole"
             },
             "participantCardinalityRange": {
                 "@": "zeroToOne"
@@ -116,7 +125,7 @@
                 "@": "qualityConcern"
             },
             "role": {
-                "=": "@rolesByIdentifier.reviewer"
+                "@": "ReviewerRole"
             },
             "participantCardinalityRange": {
                 "@": "zeroOrMore"
@@ -137,7 +146,7 @@
                 "@": "qualityConcern"
             },
             "role": {
-                "=": "@rolesByIdentifier.tester"
+                "@": "TesterRole"
             },
             "participantCardinalityRange": {
                 "@": "zeroOrMore"
@@ -158,7 +167,7 @@
                 "@": "qualityConcern"
             },
             "role": {
-                "=": "@rolesByIdentifier.responsibleParty"
+                "@": "ResponsiblePartyRole"
             },
             "participantCardinalityRange": {
                 "@": "zeroToOne"
@@ -209,7 +218,7 @@
                 "@": "equipmentFault"
             },
             "role": {
-                "=": "@rolesByIdentifier.assignee"
+                "@": "AssigneeRole"
             },
             "participantCardinalityRange": {
                 "@": "zeroToOne"
@@ -233,7 +242,7 @@
                 "@": "equipmentFault"
             },
             "role": {
-                "=": "@rolesByIdentifier.responsibleParty"
+                "@": "ResponsiblePartyRole"
             },
             "participantCardinalityRange": {
                 "@": "zeroToOne"
@@ -283,7 +292,7 @@
                 "@": "safetyIncident"
             },
             "role": {
-                "=": "@rolesByIdentifier.assignee"
+                "@": "AssigneeRole"
             },
             "participantCardinalityRange": {
                 "@": "zeroToOne"
@@ -307,7 +316,7 @@
                 "@": "safetyIncident"
             },
             "role": {
-                "=": "@rolesByIdentifier.reviewer"
+                "@": "ReviewerRole"
             },
             "participantCardinalityRange": {
                 "@": "zeroOrMore"
@@ -328,7 +337,7 @@
                 "@": "safetyIncident"
             },
             "role": {
-                "=": "@rolesByIdentifier.responsibleParty"
+                "@": "ResponsiblePartyRole"
             },
             "participantCardinalityRange": {
                 "@": "zeroToOne"

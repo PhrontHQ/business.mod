@@ -1,4 +1,3 @@
-
 {
     "root": {
         "value": {
@@ -7,8 +6,8 @@
             }
         }
     },
-    "rolesByIdentifier": {
-        "object": "../role/main.mjson"
+    "AssigneeRole": {
+        "object": "mod/data/instance/party/role/assignee.mjson"
     },
     "PersonDescriptor": {
         "object": "../../model/party/person.mjson"
@@ -59,7 +58,7 @@
                 "@": "pdca"
             },
             "role": {
-                "=": "@rolesByIdentifier.assignee"
+                "@": "AssigneeRole"
             },
             "participantCardinalityRange": {
                 "@": "zeroToOne"
@@ -99,7 +98,7 @@
                 "@": "planPhase"
             },
             "role": {
-                "=": "@rolesByIdentifier.assignee"
+                "@": "AssigneeRole"
             },
             "participantCardinalityRange": {
                 "@": "zeroToOne"
@@ -139,7 +138,7 @@
                 "@": "doPhase"
             },
             "role": {
-                "=": "@rolesByIdentifier.assignee"
+                "@": "AssigneeRole"
             },
             "participantCardinalityRange": {
                 "@": "zeroToOne"
@@ -179,7 +178,7 @@
                 "@": "checkPhase"
             },
             "role": {
-                "=": "@rolesByIdentifier.assignee"
+                "@": "AssigneeRole"
             },
             "participantCardinalityRange": {
                 "@": "zeroToOne"
@@ -219,7 +218,7 @@
                 "@": "actPhase"
             },
             "role": {
-                "=": "@rolesByIdentifier.assignee"
+                "@": "AssigneeRole"
             },
             "participantCardinalityRange": {
                 "@": "zeroToOne"
