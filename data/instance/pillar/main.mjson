@@ -8,7 +8,13 @@
             "cost": {"@": "cost"},
             "people": {"@": "people"},
             "maintenance": {"@": "maintenance"},
-            "environment": {"@": "environment"}
+            "environment": {"@": "environment"},
+            "innovation": {"@": "innovation"},
+            "strategy": {"@": "strategy"},
+            "launch": {"@": "launch"},
+            "management": {"@": "management"},
+            "supply": {"@": "supply"}
+            
         }
     },
     "performance_indicators": {
@@ -178,6 +184,56 @@
             "aliases": [
                 "E"
             ],
+            "isType": true,
+            "type": {"@": "pillar"}
+        }
+    },
+    "innovation": {
+        "prototype": "data/model/party/pillar",
+        "values": {
+            "uniqueId": "01a2725a-2f39-7d01-9012-d4a5b834adc6",
+            "name": "Innovation",
+            "aliases": null,
+            "isType": true,
+            "type": {"@": "pillar"}
+        }
+    },
+    "strategy": {
+        "prototype": "data/model/party/pillar",
+        "values": {
+            "uniqueId": "01a2725a-d3ac-76c0-a83e-4d3581ae69ab",
+            "name": "Strategy",
+            "aliases": null,
+            "isType": true,
+            "type": {"@": "pillar"}
+        }
+    },
+    "launch": {
+        "prototype": "data/model/party/pillar",
+        "values": {
+            "uniqueId": "01a27260-be37-7cd4-ad56-28eb200208d3",
+            "name": "Launch",
+            "aliases": null,
+            "isType": true,
+            "type": {"@": "pillar"}
+        }
+    },
+    "management": {
+        "prototype": "data/model/party/pillar",
+        "values": {
+            "uniqueId": "01a27262-3060-702a-8c07-d42c4db061ca",
+            "name": "Management",
+            "aliases": null,
+            "isType": true,
+            "type": {"@": "pillar"}
+        }
+    },
+    "supply": {
+        "prototype": "data/model/party/pillar",
+        "values": {
+            "uniqueId": "01a27266-649b-7e7d-9812-2f587d5370fe",
+            "name": "Supply",
+            "aliases": null,
             "isType": true,
             "type": {"@": "pillar"}
         }
