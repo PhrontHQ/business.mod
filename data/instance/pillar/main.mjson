@@ -51,7 +51,7 @@
             "uniqueId": "01a24375-2874-7518-9980-150c321c4def",
             "performanceIndicator": {"=": "@performance_indicators.dartCases"},
             "order": 0,
-            "visibility": true
+            "isHidden": false
         }
     },
     "safety_ltc": {
@@ -60,7 +60,7 @@
             "uniqueId": "01a24375-2875-7b39-9921-283a3b7e904a",
             "performanceIndicator": {"=": "@performance_indicators.ltc"},
             "order": 1,
-            "visibility": true
+            "isHidden": false
         }
     },
     "safety_nearMiss": {
@@ -69,7 +69,7 @@
             "uniqueId": "01a24375-2876-76cf-b0c0-b1038723b357",
             "performanceIndicator": {"=": "@performance_indicators.nearMiss"},
             "order": 2,
-            "visibility": true
+            "isHidden": false
         }
     },
     "quality": {
@@ -81,7 +81,8 @@
                 "Q"
             ],
             "isType": true,
-            "type": {"@": "pillar"}
+            "type": {"@": "pillar"},
+            "keyPerformanceIndicators": []
         }
     },
     "delivery": {
@@ -93,7 +94,8 @@
                 "D"
             ],
             "isType": true,
-            "type": {"@": "pillar"}
+            "type": {"@": "pillar"},
+            "keyPerformanceIndicators": []
         }
     },
     "cost": {
@@ -117,7 +119,7 @@
             "uniqueId": "01a24375-2877-7f3b-a834-1a5c987ddeba",
             "performanceIndicator": {"=": "@performance_indicators.costRecoveries"},
             "order": 0,
-            "visibility": true
+            "isHidden": false
         }
     },
     "people": {
@@ -143,7 +145,7 @@
             "uniqueId": "01a24375-2878-7301-bc0a-4bbe750da8bc",
             "performanceIndicator": {"=": "@performance_indicators.awol"},
             "order": 0,
-            "visibility": true
+            "isHidden": false
         }
     },
     "people_excusedabsence": {
@@ -152,7 +154,7 @@
             "uniqueId": "01a24375-2879-7337-a26b-5f0ea111d81e",
             "performanceIndicator": {"=": "@performance_indicators.excusedabsence"},
             "order": 1,
-            "visibility": false
+            "isHidden": true
         }
     },
     "people_vacation": {
@@ -161,7 +163,7 @@
             "uniqueId": "01a24375-287a-7a24-b6fa-1e6c43cd4920",
             "performanceIndicator": {"=": "@performance_indicators.vacation"},
             "order": 2,
-            "visibility": true
+            "isHidden": false
         }
     },
     "maintenance": {
@@ -173,7 +175,8 @@
                 "M"
             ],
             "isType": true,
-            "type": {"@": "pillar"}
+            "type": {"@": "pillar"},
+            "keyPerformanceIndicators": []
         }
     },
     "environment": {
@@ -185,7 +188,8 @@
                 "E"
             ],
             "isType": true,
-            "type": {"@": "pillar"}
+            "type": {"@": "pillar"},
+            "keyPerformanceIndicators": []
         }
     },
     "innovation": {
