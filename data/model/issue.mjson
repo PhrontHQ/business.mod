@@ -277,7 +277,7 @@
             "isSearchable": true,
             "description": "Where the issue happened: the organization node (a work division), as fine as the source knows it, e.g. a team, a line or a station. A fact that doesn't change, unlike the assignee or the governing structures it's escalated to. It decides which governing structures' boards show the issue, and which column of a board shared by several departments (an MCC) it counts in. Kinds leave it unset. No inverse: Organization doesn't know about issues, so query issues by originatingOrganization."
         }
-},
+    },
     "reportingParty": {
         "prototype": "mod/core/meta/property-descriptor",
         "values": {
@@ -688,7 +688,7 @@
         "prototype": "mod/core/meta/expression-validation-rule",
         "values": {
             "name": "escalationPathCoherent",
-            "message": "Each governing structure this issue is assigned to must be above or below the previous one, in the governing structures' tree.",
+            "message": "Each governing structure this issue is assigned to must be above or below the previous one in the governing structures' tree, or govern one of the same organizations.",
             "owner": {
                 "@": "root"
             },

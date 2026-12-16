@@ -6,7 +6,7 @@ const {
     maximumOverlap,
 } = require("mod/data/model/role-assignment");
 const { OrganizationGoverningStructure } = require("mod/data/model/party/organization-governing-structure");
-const { governingStructureOverseeing, isInSameBranch, beginOf } = require("./issue-escalation");
+const { governingStructureOverseeing, isValidEscalationStep, beginOf } = require("./issue-escalation");
 
 /**
  * Something wrong that needs attention: a quality concern, an equipment
@@ -314,9 +314,10 @@ class Issue extends DataObject {
     }
 
     /**
-     * Consecutive governing structures holding the Assignee role are on one
-     * branch: each is above or below the previous one. Assignments to people
-     * in between are skipped.
+     * Each governing structure holding the Assignee role is a valid next step
+     * from the previous one: above it, below it, or a peer governing one of
+     * the same organizations (Trim DCC -> Final MCC, both governing Trim).
+     * Assignments to people in between are skipped.
      * @type {boolean}
      */
     get isEscalationPathCoherent() {
@@ -326,7 +327,7 @@ class Issue extends DataObject {
             .sort((a, b) => beginOf(a) - beginOf(b))
             .map((assignment) => assignment.assignee);
         for (let i = 1; i < structures.length; i++) {
-            if (!isInSameBranch(structures[i - 1], structures[i])) return false;
+            if (!isValidEscalationStep(structures[i - 1], structures[i])) return false;
         }
         return true;
     }
