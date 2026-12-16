@@ -3,7 +3,7 @@
         "prototype": "mod/core/meta/module-object-descriptor",
         "values": {
             "name": "Issue",
-            "description": "Something wrong that needs attention: a quality concern, an equipment fault, a safety incident. Kinds of issues (Quality concern > EOL concern > 'Door seal gap, LH front', a fault code) are Issues too, used as types (isType), the way quantity types are Quantities: an occurrence's type is its kind. A kind declares the severity, priority and resolution status values its occurrences can take; the closest kind declaring a list wins. Its existenceTimeRange is its lifetime: from detection to resolution, open-ended while unresolved; for a machine fault, its length is the downtime. Who does what on it (Assignee, Reviewer, Tester, Responsible party) are roles: kinds define them (IssueAssignableRole), occurrences record who held them and when (IssueRoleAssignment). assignee and responsibleParty are the current holders of those two roles. Escalating means assigning it to a governing structure (a control center, a review board) with an IssueEscalation; its board shows it while it, or a person in the organization it governs, is the assignee. Resolving it is a plan of tasks (resolutionTasks), usually created from a method template such as PDCA.",
+            "description": "Something wrong that needs attention: a quality concern, an equipment fault, a safety incident. Kinds of issues (Quality concern > EOL concern > 'Door seal gap, LH front', a fault code) are Issues too, used as types (isType), the way quantity types are Quantities: an occurrence's type is its kind. A kind declares the severity, priority and resolution status values its occurrences can take; the closest kind declaring a list wins. Its existenceTimeRange is its lifetime: from detection to resolution, open-ended while unresolved; for a machine fault, its length is the downtime. Its originatingOrganization is where it happened, which doesn't change. Who does what on it (Assignee, Reviewer, Tester, Responsible party) are roles: kinds define them (IssueAssignableRole), occurrences record who held them and when (IssueRoleAssignment). assignee and responsibleParty are the current holders of those two roles. Escalating means assigning it to a governing structure (a control center, a review board) with an IssueEscalation; its board shows it while it, or a person in the organization it governs, is the assignee. Resolving it is a plan of tasks (resolutionTasks), usually created from a method template such as PDCA.",
             "propertyDescriptors": [
                 {
                     "@": "title"
@@ -25,6 +25,9 @@
                 },
                 {
                     "@": "originatingTask"
+                },
+                {
+                    "@": "originatingOrganization"
                 },
                 {
                     "@": "reportingParty"
@@ -149,6 +152,9 @@
     "PartyDescriptor": {
         "object": "mod/data/model/party/party.mjson"
     },
+    "OrganizationDescriptor": {
+        "object": "./party/organization.mjson"
+    },
     "OrganizationGoverningStructureDescriptor": {
         "object": "mod/data/model/party/organization-governing-structure.mjson"
     },
@@ -259,6 +265,19 @@
             "description": "The task being executed when the issue was raised, e.g. a station's task. Unset for issues not raised during a task."
         }
     },
+    "originatingOrganization": {
+        "prototype": "mod/core/meta/property-descriptor",
+        "values": {
+            "name": "originatingOrganization",
+            "valueType": "object",
+            "cardinality": 1,
+            "valueDescriptor": {
+                "@": "OrganizationDescriptor"
+            },
+            "isSearchable": true,
+            "description": "Where the issue happened: the organization node (a work division), as fine as the source knows it, e.g. a team, a line or a station. A fact that doesn't change, unlike the assignee or the governing structures it's escalated to. It decides which governing structures' boards show the issue, and which column of a board shared by several departments (an MCC) it counts in. Kinds leave it unset. No inverse: Organization doesn't know about issues, so query issues by originatingOrganization."
+        }
+},
     "reportingParty": {
         "prototype": "mod/core/meta/property-descriptor",
         "values": {

@@ -25,6 +25,11 @@ const { governingStructureOverseeing, isInSameBranch, beginOf } = require("./iss
  * Lifetime: existenceTimeRange (from DataObject), from detection to
  * resolution, open-ended while unresolved. For a machine fault its length is
  * the downtime.
+ * 
+ * Place: originatingOrganization, where it happened (a team, line or
+ * station), as fine as the source knows it. Unlike the assignee, it doesn't
+ * change when the issue is reassigned or escalated.
+
  *
  * Roles: kinds define them (ownAssignableRoles: Assignee, Reviewer, Tester,
  * Responsible party), merged along the type chain (assignableRoles);
@@ -62,6 +67,8 @@ class Issue extends DataObject {
             subjects: { value: undefined },
             /** @type {Task} the task being executed when it was raised */
             originatingTask: { value: undefined },
+            /** @type {Organization} where it happened, as fine as known; doesn't change */
+            originatingOrganization: { value: undefined },
             /** @type {Party} who reported it */
             reportingParty: { value: undefined },
             /** @type {string} how it was reported, a stable key */
