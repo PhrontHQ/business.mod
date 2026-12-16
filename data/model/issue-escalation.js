@@ -32,6 +32,30 @@ function isInSameBranch(a, b) {
 }
 
 /**
+ * True when two structures govern at least one organization in common: peers
+ * sharing a node, e.g. Trim's Department Control Center and Final
+ * Maintenance Control Center, which both govern Trim.
+ * @param {OrganizationGoverningStructure} a
+ * @param {OrganizationGoverningStructure} b
+ * @returns {boolean}
+ */
+function governsSameOrganization(a, b) {
+    const governedByA = new Set((a && a.governedOrganizations) || []);
+    return ((b && b.governedOrganizations) || []).some((organization) => governedByA.has(organization));
+}
+
+/**
+ * True when an issue can go from structure `from` to structure `to`: up or
+ * down the same branch, or to a peer governing one of the same organizations.
+ * @param {OrganizationGoverningStructure} from
+ * @param {OrganizationGoverningStructure} to
+ * @returns {boolean}
+ */
+function isValidEscalationStep(from, to) {
+    return isInSameBranch(from, to) || governsSameOrganization(from, to);
+}
+
+/**
  * A person's current employment position (business.mod), from their
  * employment history.
  * @param {Person} person
@@ -45,20 +69,48 @@ function currentEmploymentPositionOf(person, date = new Date()) {
 }
 
 /**
- * The governing structure overseeing a person's work: the one governing their
- * current position's organization, or the closest one above it.
+ * The governing structures overseeing an organization: those governing it,
+ * or if none, those governing the closest organization above it. Prototypes
+ * (isType) and structures not existing at `date` are left out.
+ * @param {Organization} organization
+ * @param {Date} date
+ * @returns {OrganizationGoverningStructure[]}
+ */
+function governingStructuresOverseeingOrganization(organization, date = new Date()) {
+    const seen = new Set();
+    for (let current = organization; current && !seen.has(current); current = current.parent) {
+        const structures = (current.governingStructures || []).filter((structure) =>
+            !structure.isType && (!structure.existenceTimeRange || isCurrent(structure.existenceTimeRange, date)));
+        if (structures.length) return structures;
+        seen.add(current);
+    }
+    return [];
+}
+
+/**
+ * The governing structures overseeing a person's work: those overseeing
+ * their current position's organization.
+ * @param {Person} person
+ * @param {Date} date
+ * @returns {OrganizationGoverningStructure[]}
+ */
+function governingStructuresOverseeingPerson(person, date = new Date()) {
+    const position = currentEmploymentPositionOf(person, date);
+    return governingStructuresOverseeingOrganization(position && position.organization, date);
+}
+
+/**
+ * The governing structure overseeing a person's work: the first of
+ * governingStructuresOverseeingPerson. Kept so existing callers (Issue's
+ * overseeingGoverningStructure) keep working; with several structures per
+ * node it picks one arbitrarily, so prefer the plural.
+ * @deprecated use governingStructuresOverseeingPerson
  * @param {Person} person
  * @param {Date} date
  * @returns {OrganizationGoverningStructure|undefined}
  */
 function governingStructureOverseeing(person, date = new Date()) {
-    const position = currentEmploymentPositionOf(person, date);
-    const seen = new Set();
-    for (let organization = position && position.organization; organization && !seen.has(organization); organization = organization.parent) {
-        if (organization.governingStructure) return organization.governingStructure;
-        seen.add(organization);
-    }
-    return undefined;
+    return governingStructuresOverseeingPerson(person, date)[0];
 }
 
 /**
@@ -82,9 +134,10 @@ function isAbovePosition(upper, lower) {
  * - existenceTimeRange: begins when escalated (the source's escalatedTimestamp),
  *   ends when the next assignment starts or the issue is removed from the
  *   structure's board (removedTimestamp).
- * - After arbitration, a structure assigns the issue up or down to another
- *   structure (another IssueEscalation, on the same branch: Issue's
- *   escalationPathCoherent), or back to a person (a plain IssueRoleAssignment).
+ * - After arbitration, a structure assigns the issue up, down or to a peer
+ *   governing one of the same organizations (another IssueEscalation:
+ *   Issue's escalationPathCoherent), or back to a person (a plain
+ *   IssueRoleAssignment).
  *
  * @class IssueEscalation
  * @extends IssueRoleAssignment
@@ -144,5 +197,9 @@ class IssueEscalation extends IssueRoleAssignment {
 exports.IssueEscalation = IssueEscalation;
 exports.beginOf = beginOf;
 exports.isInSameBranch = isInSameBranch;
+exports.governsSameOrganization = governsSameOrganization;
+exports.isValidEscalationStep = isValidEscalationStep;
 exports.currentEmploymentPositionOf = currentEmploymentPositionOf;
+exports.governingStructuresOverseeingOrganization = governingStructuresOverseeingOrganization;
+exports.governingStructuresOverseeingPerson = governingStructuresOverseeingPerson;
 exports.governingStructureOverseeing = governingStructureOverseeing;
