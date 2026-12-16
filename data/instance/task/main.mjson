@@ -3,6 +3,9 @@
         "value": {
             "pdca": {
                 "@": "pdca"
+            },
+            "fourD": {
+                "@": "fourD"
             }
         }
     },
@@ -216,6 +219,216 @@
             "identifier": "actPhaseAssigneeRole",
             "task": {
                 "@": "actPhase"
+            },
+            "role": {
+                "@": "AssigneeRole"
+            },
+            "participantCardinalityRange": {
+                "@": "zeroToOne"
+            },
+            "assigneeDescriptors": [
+                {
+                    "@": "PersonDescriptor"
+                }
+            ]
+        }
+    },
+    "fourD": {
+        "prototype": "../../model/task",
+        "values": {
+            "uniqueId": "01a27cc9-5a3f-77f7-b38c-8fc5e0e6b400",
+            "identifier": "fourD",
+            "title": "4D",
+            "isType": true,
+            "description": "4-Discipline (4D) problem-solving method, used for maintenance and equipment issues and tracked in Maximo (MFM 4D Status Report). A template: an issue's resolution plan is created from it (type), its phases from these subtasks. Interim containment (ICA) is D2 and permanent corrective action (PCA) is D4.",
+            "subtasks": [
+                {
+                    "@": "d1Phase"
+                },
+                {
+                    "@": "d2Phase"
+                },
+                {
+                    "@": "d3Phase"
+                },
+                {
+                    "@": "d4Phase"
+                }
+            ],
+            "ownAssignableRoles": [
+                {
+                    "@": "fourDAssigneeRole"
+                }
+            ]
+        }
+    },
+    "fourDAssigneeRole": {
+        "prototype": "../../model/task-assignable-role",
+        "values": {
+            "uniqueId": "01a27cc9-5a40-7f02-8037-bc4cc8b38060",
+            "identifier": "fourDAssigneeRole",
+            "task": {
+                "@": "fourD"
+            },
+            "role": {
+                "@": "AssigneeRole"
+            },
+            "participantCardinalityRange": {
+                "@": "zeroToOne"
+            },
+            "assigneeDescriptors": [
+                {
+                    "@": "PersonDescriptor"
+                }
+            ]
+        }
+    },
+    "d1Phase": {
+        "prototype": "../../model/task",
+        "values": {
+            "uniqueId": "01a27cc9-5a41-72ac-92f8-95a7dab05364",
+            "identifier": "fourDD1",
+            "title": "D1: Problem Definition & Failure Clarification",
+            "isType": true,
+            "description": "Define the problem and clarify the failure: what failed, where, when, and its impact.",
+            "parentTask": {
+                "@": "fourD"
+            },
+            "plannedExecutionSequencePosition": 1,
+            "ownAssignableRoles": [
+                {
+                    "@": "d1PhaseAssigneeRole"
+                }
+            ]
+        }
+    },
+    "d1PhaseAssigneeRole": {
+        "prototype": "../../model/task-assignable-role",
+        "values": {
+            "uniqueId": "01a27cc9-5a42-75a3-ac89-9617d43c065e",
+            "identifier": "fourDD1AssigneeRole",
+            "task": {
+                "@": "d1Phase"
+            },
+            "role": {
+                "@": "AssigneeRole"
+            },
+            "participantCardinalityRange": {
+                "@": "zeroToOne"
+            },
+            "assigneeDescriptors": [
+                {
+                    "@": "PersonDescriptor"
+                }
+            ]
+        }
+    },
+    "d2Phase": {
+        "prototype": "../../model/task",
+        "values": {
+            "uniqueId": "01a27cc9-5a43-7c72-ae93-47b0b04deead",
+            "identifier": "fourDD2",
+            "title": "D2: Interim Containment Actions (ICA)",
+            "isType": true,
+            "description": "Contain the problem and protect production and the customer until a permanent fix is in place.",
+            "parentTask": {
+                "@": "fourD"
+            },
+            "plannedExecutionSequencePosition": 2,
+            "ownAssignableRoles": [
+                {
+                    "@": "d2PhaseAssigneeRole"
+                }
+            ]
+        }
+    },
+    "d2PhaseAssigneeRole": {
+        "prototype": "../../model/task-assignable-role",
+        "values": {
+            "uniqueId": "01a27cc9-5a44-79a7-a99d-d712809d75c9",
+            "identifier": "fourDD2AssigneeRole",
+            "task": {
+                "@": "d2Phase"
+            },
+            "role": {
+                "@": "AssigneeRole"
+            },
+            "participantCardinalityRange": {
+                "@": "zeroToOne"
+            },
+            "assigneeDescriptors": [
+                {
+                    "@": "PersonDescriptor"
+                }
+            ]
+        }
+    },
+    "d3Phase": {
+        "prototype": "../../model/task",
+        "values": {
+            "uniqueId": "01a27cc9-5a45-7078-a3de-0209b76d0737",
+            "identifier": "fourDD3",
+            "title": "D3: Root Cause Analysis & Verification",
+            "isType": true,
+            "description": "Find the root cause and verify it, so the corrective action addresses the cause, not the symptom.",
+            "parentTask": {
+                "@": "fourD"
+            },
+            "plannedExecutionSequencePosition": 3,
+            "ownAssignableRoles": [
+                {
+                    "@": "d3PhaseAssigneeRole"
+                }
+            ]
+        }
+    },
+    "d3PhaseAssigneeRole": {
+        "prototype": "../../model/task-assignable-role",
+        "values": {
+            "uniqueId": "01a27cc9-5a46-7e71-ba42-7db9ef2a1388",
+            "identifier": "fourDD3AssigneeRole",
+            "task": {
+                "@": "d3Phase"
+            },
+            "role": {
+                "@": "AssigneeRole"
+            },
+            "participantCardinalityRange": {
+                "@": "zeroToOne"
+            },
+            "assigneeDescriptors": [
+                {
+                    "@": "PersonDescriptor"
+                }
+            ]
+        }
+    },
+    "d4Phase": {
+        "prototype": "../../model/task",
+        "values": {
+            "uniqueId": "01a27cc9-5a47-7008-bc52-726403b0c335",
+            "identifier": "fourDD4",
+            "title": "D4: Permanent Corrective Actions (PCA) & Prevention",
+            "isType": true,
+            "description": "Implement and verify the permanent corrective action, and prevent recurrence (standards, PM, lessons learned).",
+            "parentTask": {
+                "@": "fourD"
+            },
+            "plannedExecutionSequencePosition": 4,
+            "ownAssignableRoles": [
+                {
+                    "@": "d4PhaseAssigneeRole"
+                }
+            ]
+        }
+    },
+    "d4PhaseAssigneeRole": {
+        "prototype": "../../model/task-assignable-role",
+        "values": {
+            "uniqueId": "01a27cc9-5a48-7169-8ef1-4830322a705f",
+            "identifier": "fourDD4AssigneeRole",
+            "task": {
+                "@": "d4Phase"
             },
             "role": {
                 "@": "AssigneeRole"
