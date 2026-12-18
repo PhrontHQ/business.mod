@@ -3,7 +3,7 @@
         "prototype": "mod/core/meta/module-object-descriptor",
         "values": {
             "name": "Pillar",
-            "description": "A governed focus area of a control center (Safety, Quality, Throughput Management...): an organization of responsible people, with an owner and delegates through PartyAssignableRoles, and an ordered board of KPIs (Party.keyPerformanceIndicators, each a PartyPerformanceIndicator with its own target, success and warning criteria). Membership in its control center is ordinary org parentage. It declares the issue types it handles (ownIssueTypes), so issues are routed to it without Issue knowing about pillars: it handles an issue whose type is, or specializes, one of its issueTypes, and that happened in or below one of its control center's governed organizations. Pillar prototypes seed role pairs, default KPI sets and handled issue types.",
+            "description": "A governed focus area of a control center (Safety, Quality, Throughput Management...): an organization of responsible people, with an owner and delegates through PartyAssignableRoles, and an ordered board of KPIs (Party.keyPerformanceIndicators, each a PartyPerformanceIndicator with its own target, success and warning criteria). Membership in its control center is ordinary org parentage. It declares the issue types it handles (ownIssueTypes), so issues are routed to it without Issue knowing about pillars: it handles an issue whose type is, or specializes, one of its issueTypes, and that happened in or below one of its control center's governed organizations. No issue type is handled by two pillars of one control center, nor by pillars of two governing structures governing a shared organization: Trim DCC and Final MCC can't both handle Machine fault; the MCC owns machine faults, and the DCC sees their production impact through its KPIs. This keeps Issue.originatingGoverningStructure a single structure. Pillar prototypes seed role pairs, default KPI sets and handled issue types.",
             "propertyDescriptors": [
                 {
                     "@": "ownIssueTypes"
@@ -66,9 +66,8 @@
             "valueDescriptor": {
                 "@": "IssueDescriptor"
             },
-            "isSerializable": false,
-            "readOnly": true,
-            "description": "Derived: ownIssueTypes of this pillar and of its type chain, merged without duplicates, so a level prototype (DCC Safety pillar) adds issue types to its type's (Safety)."
+            "isDerived": true,
+            "description": "Derived, in code: ownIssueTypes of this pillar and of its type chain, merged without duplicates, so a level prototype (DCC Safety pillar) adds issue types to its type's (Safety)."
         }
     },
     "overlappingIssueTypes": {
@@ -80,16 +79,15 @@
             "valueDescriptor": {
                 "@": "IssueDescriptor"
             },
-            "isSerializable": false,
-            "readOnly": true,
-            "description": "Derived: issue types in issueTypes also handled by another pillar of the same control center, directly or through an issue type one of them specializes. Should be empty."
+            "isDerived": true,
+            "description": "Derived, in code: issue types in issueTypes also handled, directly or through an issue type one of them specializes, by another pillar of the same control center, or by a pillar of another governing structure governing one of the same organizations. Should be empty."
         }
     },
     "issueTypesDontOverlapRule": {
         "prototype": "mod/core/meta/expression-validation-rule",
         "values": {
             "name": "issueTypesDontOverlap",
-            "message": "Another pillar of the same control center already handles one of these issue types, or an issue type they specialize.",
+            "message": "Another pillar of this control center, or of a governing structure governing one of the same organizations, already handles one of these issue types, or an issue type they specialize.",
             "owner": {
                 "@": "root"
             },

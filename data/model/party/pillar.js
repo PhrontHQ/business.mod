@@ -2,6 +2,12 @@ const { Montage } = require("mod/core/core");
 const { Organization } = require("./organization");
 
 /**
+ * Shared empty result, so getters don't allocate a new [] when there's
+ * nothing to return. Frozen: callers must copy before modifying it.
+ */
+const EMPTY_ARRAY = Object.freeze([]);
+
+/**
  * A governed focus area of a control center (Safety, Quality, Throughput
  * Management...). Structure only: owner, delegates and KPIs
  * (Party.keyPerformanceIndicators, PartyPerformanceIndicator) come from
@@ -12,8 +18,15 @@ const { Organization } = require("./organization");
  * ServiceNow assignment group does. Issue doesn't know about pillars: a pillar
  * handles an issue when the issue's type is, or specializes, one of its
  * issueTypes, and the issue happened in (or below) one of its control center's
- * governed organizations. Within one control center, no issue type is handled
- * by two pillars (overlappingIssueTypes).
+ * governed organizations.
+ *
+ * No overlap: no issue type is handled by two pillars of one control center,
+ * nor by pillars of two governing structures governing a shared organization
+ * (peerPillars, overlappingIssueTypes). Trim DCC and Final MCC both govern
+ * Trim, so they can't both handle Machine fault: the MCC owns machine faults,
+ * and the DCC sees their production impact through its KPIs (downtime,
+ * pacing loss). This is what keeps Issue.originatingGoverningStructure a
+ * single structure.
  *
  * @class Pillar
  * @extends Organization
@@ -27,15 +40,18 @@ class Pillar extends Organization {
      * @type {Issue[]}
      */
     get issueTypes() {
-        const result = [];
-        for (const pillar of [this, ...typeChainOf(this)]) {
-            const ownIssueTypes = pillar.ownIssueTypes;
+        // A Set keeps insertion order, so it is both the result and the duplicate check.
+        const issueTypes = new Set();
+        const seenPillars = new Set();
+        for (let aPillar = this; aPillar && !seenPillars.has(aPillar); aPillar = aPillar.type) {
+            seenPillars.add(aPillar);
+            const ownIssueTypes = aPillar.ownIssueTypes;
             if (!ownIssueTypes) continue;
             for (const anIssueType of ownIssueTypes) {
-                if (anIssueType && !result.includes(anIssueType)) result.push(anIssueType);
+                if (anIssueType) issueTypes.add(anIssueType);
             }
         }
-        return result;
+        return issueTypes.size ? Array.from(issueTypes) : EMPTY_ARRAY;
     }
 
     /**
@@ -56,24 +72,28 @@ class Pillar extends Organization {
      */
     get governedOrganizations() {
         const parent = this.parent;
-        return (parent && parent.governedOrganizations) || [];
+        return (parent && parent.governedOrganizations) || EMPTY_ARRAY;
     }
 
     /**
      * True when anIssue belongs on this pillar's board: its type is handled
      * here, and it happened in, or below, one of the control center's governed
      * organizations. Escalated issues assigned to the control center are
-     * handled separately (Issue.overseeingGoverningStructures).
+     * handled separately (Issue.governingStructure).
      * @param {Issue} anIssue an issue (not an issue type)
      * @returns {boolean}
      */
     handlesIssue(anIssue) {
         if (!anIssue || anIssue.isType || !this.handlesIssueType(anIssue)) return false;
         const governedOrganizations = this.governedOrganizations;
-        const seen = new Set();
-        for (let anOrganization = anIssue.originatingOrganization; anOrganization && !seen.has(anOrganization); anOrganization = anOrganization.parent) {
-            if (governedOrganizations.includes(anOrganization)) return true;
-            seen.add(anOrganization);
+        if (!governedOrganizations.length) return false;
+        // Walk up from where it happened; the visited Set also guards against cycles.
+        const visitedOrganizations = new Set();
+        for (let anOrganization = anIssue.originatingOrganization; anOrganization && !visitedOrganizations.has(anOrganization); anOrganization = anOrganization.parent) {
+            visitedOrganizations.add(anOrganization);
+        }
+        for (const aGovernedOrganization of governedOrganizations) {
+            if (visitedOrganizations.has(aGovernedOrganization)) return true;
         }
         return false;
     }
@@ -85,29 +105,61 @@ class Pillar extends Organization {
      */
     get siblingPillars() {
         const parent = this.parent;
-        const suborganizations = (parent && parent.suborganizations) || [];
+        const suborganizations = parent && parent.suborganizations;
+        if (!suborganizations) return EMPTY_ARRAY;
         return suborganizations.filter((aSuborganization) => aSuborganization !== this && aSuborganization instanceof Pillar);
     }
 
     /**
-     * Issue types in issueTypes also handled by a sibling pillar, directly or
-     * through an issue type one of them specializes: "Missing parts" here and
-     * "Missing parts (Delivery)" there overlap. Should be empty.
+     * The pillars this one must not overlap with: its siblingPillars, plus
+     * the pillars of every other governing structure governing one of the same
+     * organizations (Trim DCC's pillars and Final MCC's, both governing Trim).
+     * Prototypes govern nothing, so for a pillar prototype this is its siblings.
+     * @type {Pillar[]}
+     */
+    get peerPillars() {
+        // A Set keeps insertion order, so it is both the result and the
+        // duplicate check: no parallel array, converted once at the end.
+        const peerPillars = new Set();
+        const governingStructures = new Set();
+        const parent = this.parent;
+        if (parent) {
+            governingStructures.add(parent);
+            addPillarsOf(parent, this, peerPillars);
+        }
+        for (const anOrganization of this.governedOrganizations) {
+            const organizationGoverningStructures = anOrganization && anOrganization.governingStructures;
+            if (!organizationGoverningStructures) continue;
+            for (const aGoverningStructure of organizationGoverningStructures) {
+                if (!aGoverningStructure || governingStructures.has(aGoverningStructure)) continue;
+                governingStructures.add(aGoverningStructure);
+                addPillarsOf(aGoverningStructure, this, peerPillars);
+            }
+        }
+        return peerPillars.size ? Array.from(peerPillars) : EMPTY_ARRAY;
+    }
+
+    /**
+     * Issue types in issueTypes also handled by a peer pillar (peerPillars),
+     * directly or through an issue type one of them specializes: "Missing
+     * parts" here and "Missing parts (Delivery)" there overlap. Should be empty.
      * @type {Issue[]}
      */
     get overlappingIssueTypes() {
         const issueTypes = this.issueTypes;
-        const result = [];
-        for (const aSiblingPillar of this.siblingPillars) {
-            for (const aSiblingIssueType of aSiblingPillar.issueTypes) {
+        if (!issueTypes.length) return EMPTY_ARRAY;
+        const overlappingIssueTypes = new Set();
+        for (const aPeerPillar of this.peerPillars) {
+            for (const aPeerIssueType of aPeerPillar.issueTypes) {
                 for (const anIssueType of issueTypes) {
-                    if ((isSameOrSpecializes(anIssueType, aSiblingIssueType) || isSameOrSpecializes(aSiblingIssueType, anIssueType)) && !result.includes(anIssueType)) {
-                        result.push(anIssueType);
+                    if (overlappingIssueTypes.has(anIssueType)) continue;
+                    if (isSameOrSpecializes(anIssueType, aPeerIssueType) || isSameOrSpecializes(aPeerIssueType, anIssueType)) {
+                        overlappingIssueTypes.add(anIssueType);
                     }
                 }
             }
         }
-        return result;
+        return overlappingIssueTypes.size ? Array.from(overlappingIssueTypes) : EMPTY_ARRAY;
     }
 }
 
@@ -123,18 +175,22 @@ Montage.defineProperties(Pillar.prototype, {
 
 exports.Pillar = Pillar;
 
-/** anObject's type, its type, and so on, without anObject itself; stops on a cycle. */
-function typeChainOf(anObject) {
-    const typeChain = [];
-    const seen = new Set([anObject]);
-    for (let aType = anObject && anObject.type; aType && !seen.has(aType); aType = aType.type) {
-        typeChain.push(aType);
-        seen.add(aType);
+/** Adds aGoverningStructure's pillars, except aPillar, to pillars (a Set). */
+function addPillarsOf(aGoverningStructure, aPillar, pillars) {
+    const suborganizations = aGoverningStructure.suborganizations;
+    if (!suborganizations) return;
+    for (const aSuborganization of suborganizations) {
+        if (aSuborganization !== aPillar && aSuborganization instanceof Pillar) pillars.add(aSuborganization);
     }
-    return typeChain;
 }
 
 /** True when aType is anotherType, or has anotherType in its type chain. */
 function isSameOrSpecializes(aType, anotherType) {
-    return aType === anotherType || typeChainOf(aType).includes(anotherType);
+    if (!aType || !anotherType) return false;
+    const seen = new Set();
+    for (let aCandidate = aType; aCandidate && !seen.has(aCandidate); aCandidate = aCandidate.type) {
+        if (aCandidate === anotherType) return true;
+        seen.add(aCandidate);
+    }
+    return false;
 }
