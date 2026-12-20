@@ -66,7 +66,10 @@
                     "@": "currentEscalation"
                 },
                 {
-                    "@": "overseeingGoverningStructure"
+                    "@": "originatingGoverningStructure"
+                },
+                {
+                    "@": "governingStructure"
                 },
                 {
                     "@": "ownPossibleSeverityValues"
@@ -112,21 +115,12 @@
                 }
             ],
             "validationRules": [
-                {
-                    "@": "severityAllowedRule"
-                },
-                {
-                    "@": "priorityAllowedRule"
-                },
-                {
-                    "@": "resolutionStatusAllowedRule"
-                },
-                {
-                    "@": "roleHoldersWithinMaximumRule"
-                },
-                {
-                    "@": "escalationPathCoherentRule"
-                }
+                {"@": "severityAllowedRule"},
+                {"@": "priorityAllowedRule"},
+                {"@": "resolutionStatusAllowedRule"},
+                {"@": "roleHoldersWithinMaximumRule"},
+                {"@": "escalationPathCoherentRule"},
+                {"@": "originatingGoverningStructureFoundRule"}
             ],
             "objectDescriptorModule": {
                 "%": "./issue.mjson"
@@ -431,18 +425,26 @@
             "description": "Derived: the current escalation, if the current assignee was reached by one."
         }
     },
-    "overseeingGoverningStructure": {
+    "originatingGoverningStructure": {
         "prototype": "mod/core/meta/property-descriptor",
         "values": {
-            "name": "overseeingGoverningStructure",
+            "name": "originatingGoverningStructure",
             "valueType": "object",
             "cardinality": 1,
-            "valueDescriptor": {
-                "@": "OrganizationGoverningStructureDescriptor"
-            },
-            "isSerializable": false,
-            "readOnly": true,
-            "description": "Derived: the governing structure whose board shows the issue: the assignee if it's one, else the structure governing the assignee's organization (through the assignee's current employment position), or the closest one above it. A board rolling up shows the issues of the structures below it too."
+            "valueDescriptor": {"@": "OrganizationGoverningStructureDescriptor"},
+            "isDerived": true,
+            "description": "Where the issue is filed: walking up from originatingOrganization, the governing structure at the closest node with a pillar handling this issue's type. Unset if none, or if two structures there both handle it. Derived, so reclassifying the issue moves it. Doesn't change on escalation."
+        }
+    },
+    "governingStructure": {
+        "prototype": "mod/core/meta/property-descriptor",
+        "values": {
+            "name": "governingStructure",
+            "valueType": "object",
+            "cardinality": 1,
+            "valueDescriptor": {"@": "OrganizationGoverningStructureDescriptor"},
+            "isDerived": true,
+            "description": "The governing structure handling the issue now: the assignee if it's a governing structure (escalated), else originatingGoverningStructure. A board shows issues whose governingStructure is itself or a structure below it."
         }
     },
     "ownPossibleSeverityValues": {
@@ -705,5 +707,21 @@
         "values": {
             "expression": "!roleHolders || isEscalationPathCoherent"
         }
+    },
+    "originatingGoverningStructureFoundRule": {
+        "prototype": "mod/core/meta/expression-validation-rule",
+        "values": {
+            "name": "originatingGoverningStructureFound",
+            "message": "No governing structure handles this issue type where it happened: add the issue type to a pillar's issueTypes, or reclassify the issue.",
+            "severity": {"=": "Severity.Warning"},
+            "criteria": {"@": "originatingGoverningStructureFoundCriteria"}
+        }
+    },
+    "originatingGoverningStructureFoundCriteria": {
+        "prototype": "core/criteria",
+        "values": {
+            "expression": "isType || !originatingOrganization || originatingGoverningStructure.defined()"
+        }
     }
+
 }

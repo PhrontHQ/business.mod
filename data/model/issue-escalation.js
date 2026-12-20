@@ -100,20 +100,6 @@ function governingStructuresOverseeingPerson(person, date = new Date()) {
 }
 
 /**
- * The governing structure overseeing a person's work: the first of
- * governingStructuresOverseeingPerson. Kept so existing callers (Issue's
- * overseeingGoverningStructure) keep working; with several structures per
- * node it picks one arbitrarily, so prefer the plural.
- * @deprecated use governingStructuresOverseeingPerson
- * @param {Person} person
- * @param {Date} date
- * @returns {OrganizationGoverningStructure|undefined}
- */
-function governingStructureOverseeing(person, date = new Date()) {
-    return governingStructuresOverseeingPerson(person, date)[0];
-}
-
-/**
  * True when `upper` is above `lower` in the employment position hierarchy (parentPosition).
  * @returns {boolean}
  */
@@ -202,4 +188,3 @@ exports.isValidEscalationStep = isValidEscalationStep;
 exports.currentEmploymentPositionOf = currentEmploymentPositionOf;
 exports.governingStructuresOverseeingOrganization = governingStructuresOverseeingOrganization;
 exports.governingStructuresOverseeingPerson = governingStructuresOverseeingPerson;
-exports.governingStructureOverseeing = governingStructureOverseeing;

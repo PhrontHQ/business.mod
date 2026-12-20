@@ -6,7 +6,8 @@ const {
     maximumOverlap,
 } = require("mod/data/model/role-assignment");
 const { OrganizationGoverningStructure } = require("mod/data/model/party/organization-governing-structure");
-const { governingStructureOverseeing, isValidEscalationStep, beginOf } = require("./issue-escalation");
+const { isValidEscalationStep, beginOf } = require("./issue-escalation");
+const { Pillar } = require("./party/pillar");
 
 /**
  * Something wrong that needs attention: a quality concern, an equipment
@@ -39,9 +40,11 @@ const { governingStructureOverseeing, isValidEscalationStep, beginOf } = require
  * (mod/data/model/role-assignment).
  *
  * Escalation: assigning the issue to a governing structure (a control center,
- * a review board), always with an IssueEscalation. Its board shows the issue
- * while it, or a person in the organization it governs, is the assignee
- * (overseeingGoverningStructure). Consecutive structures must be on one branch
+ * a review board), always with an IssueEscalation.  
+ * Its originatingGoverningStructure is where it's filed, from where it
+ * happened and its type; governingStructure is the assignee if escalated,
+ * else that.
+ * Consecutive structures must be on one branch
  * (escalationPathCoherent). After arbitration, the structure assigns it up,
  * down, or back to a person.
  *
@@ -202,12 +205,45 @@ class Issue extends DataObject {
         return this.escalations.find((escalation) => escalation.isCurrent);
     }
 
-    /** @type {OrganizationGoverningStructure|undefined} the structure whose board shows it */
-    get overseeingGoverningStructure() {
-        const assignee = this.assignee;
-        if (!assignee) return undefined;
-        if (assignee instanceof OrganizationGoverningStructure) return assignee;
-        return governingStructureOverseeing(assignee, this.date || new Date());
+    /**
+     * Where the issue is filed. Walking up from originatingOrganization, the
+     * governing structure at the closest node that has a pillar handling this
+     * issue's type. Unset if no structure up the tree handles it, or if two
+     * structures at that node both do (Pillar's issueTypesDontOverlap rule
+     * prevents that). Derived from where it happened and its type, so
+     * reclassifying the issue moves it.
+     * @type {OrganizationGoverningStructure|undefined}
+     */
+    get originatingGoverningStructure() {
+        const anIssueType = this.type;
+        if (this.isType || !anIssueType) return undefined;
+        const visitedOrganizations = new Set();
+        let anOrganization = this.originatingOrganization;
+        while (anOrganization && !visitedOrganizations.has(anOrganization)) {
+            visitedOrganizations.add(anOrganization);
+            let found;
+            for (const aGoverningStructure of anOrganization.governingStructures || Issue._emptyArray) {
+                if (aGoverningStructure.isType || !Issue._hasPillarHandling(aGoverningStructure, anIssueType)) continue;
+                if (found) return undefined;
+                found = aGoverningStructure;
+            }
+            if (found) return found;
+            anOrganization = anOrganization.parent;
+        }
+        return undefined;
+    }
+
+    /**
+     * The governing structure handling the issue now: the assignee if it's a
+     * governing structure (escalated), else originatingGoverningStructure.
+     * A board shows the issues whose governingStructure is itself or a
+     * structure below it.
+     * @type {OrganizationGoverningStructure|undefined}
+     */
+    get governingStructure() {
+        const anAssignee = this.assignee;
+        if (anAssignee instanceof OrganizationGoverningStructure) return anAssignee;
+        return this.originatingGoverningStructure;
     }
 
     /* ------------------------------------------------------------------ */
@@ -336,6 +372,15 @@ class Issue extends DataObject {
     static _isNonEmptyArray(value) {
         return Array.isArray(value) && value.length > 0;
     }
+
+    /** @private true if one of aGoverningStructure's pillars handles anIssueType */
+    static _hasPillarHandling(aGoverningStructure, anIssueType) {
+        for (const anOrganization of aGoverningStructure.suborganizations || Issue._emptyArray) {
+            if (anOrganization instanceof Pillar && !anOrganization.isType && anOrganization.handlesIssueType(anIssueType)) return true;
+        }
+        return false;
+    }
+
 }
 
 /**
@@ -344,5 +389,6 @@ class Issue extends DataObject {
  */
 Issue.assigneeRoleIdentifier = "assignee";
 Issue.responsiblePartyRoleIdentifier = "responsibleParty";
+Issue._emptyArray = Object.freeze([]);
 
 exports.Issue = Issue;
