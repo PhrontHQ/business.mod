@@ -713,12 +713,13 @@
         "values": {
             "name": "originatingGoverningStructureFound",
             "message": "No governing structure handles this issue type where it happened: add the issue type to a pillar's issueTypes, or reclassify the issue.",
+            "owner": {"@": "root"},
             "severity": {"=": "Severity.Warning"},
             "criteria": {"@": "originatingGoverningStructureFoundCriteria"}
         }
     },
     "originatingGoverningStructureFoundCriteria": {
-        "prototype": "core/criteria",
+        "prototype": "mod/core/criteria",
         "values": {
             "expression": "isType || !originatingOrganization || originatingGoverningStructure.defined()"
         }
