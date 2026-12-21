@@ -1,6 +1,6 @@
 # Issue filing and escalation: design rationale
 
-Status: agreed design, being implemented in steps 4c (Issue) and 4d (Pillar).
+Status: agreed and implemented (business.mod `Issue`, `IssueEscalation`, `Pillar` on `main`).
 Scope: business.mod `Issue`, `IssueEscalation`, `Pillar`; mod `Organization`, `OrganizationGoverningStructure`.
 
 ## Terms
@@ -62,7 +62,7 @@ Example: two issues at a station under Team 1, in Trim (governed by Trim DCC and
 
 ## 4. What guarantees a single result
 
-Step 3 relies on a Pillar validation rule (extended in step 4d):
+Step 3 relies on a Pillar validation rule, `issueTypesDontOverlap`:
 
 > No issue type is handled by pillars of two governing structures that govern a shared organization (including an issue type and one of its sub-types).
 
@@ -71,11 +71,13 @@ So Trim DCC and Final MCC can't both handle "Machine fault". This follows the do
 - **DCC:** tracks the daily production impact of maintenance (downtime, pacing loss, containment) through its Maintenance pillar's KPIs.
 - **MCC:** governs technical maintenance performance and reliability, so it owns machine-fault issues.
 
-The DCC sees a fault's impact on its board through its KPIs, not as an issue it owns.
+The DCC sees a fault's impact on its board through its KPIs, not as an issue it owns (confirmed).
+
+The rule compares each pillar with its `peerPillars`: its siblings, plus the pillars of every other structure governing one of the same organizations. Its derived `overlappingIssueTypes` lists what clashes. Those pillars must be fetched before the rule runs, or it passes without checking.
 
 ## 5. When nothing matches: unset, never guessed
 
-If no structure up the tree handles the issue type, or if two do at the same node (data saved before the rule existed, or imported), `originatingGoverningStructure` is unset and a warning-severity rule reports it. Returning "the structures governing the closest node" was rejected: at Trim it would return both the DCC and the MCC with no way to choose. An unset value flags a configuration gap instead of hiding it.
+If no structure up the tree handles the issue type, or if two do at the same node (data saved before the rule existed, or imported), `originatingGoverningStructure` is unset and a warning-severity rule (`originatingGoverningStructureFound`) reports it. Issues with no `originatingOrganization` aren't filed either, so imports must resolve the location. Returning "the structures governing the closest node" was rejected: at Trim it would return both the DCC and the MCC with no way to choose. An unset value flags a configuration gap instead of hiding it.
 
 ## 6. Why derived and not stored
 
@@ -90,7 +92,7 @@ Alternative recorded, not chosen: store it when the issue is created (using this
 | `originatingGoverningStructure` | Where the issue is filed, from where it happened and its type. Doesn't change on escalation |
 | `governingStructure` | The structure governing it now: the assignee if that's a governing structure (escalated), otherwise `originatingGoverningStructure` |
 
-No "overseeing" plural list: a board queries issues whose `governingStructure` is itself (and, if it rolls up, the structures below it), optionally adding those whose `originatingGoverningStructure` is itself to keep escalated issues visible where they started.
+No "overseeing" plural list. **A board shows the issues whose `governingStructure` is itself or any structure below it** (confirmed), so a PCC board rolls up its DCCs', MCCs' and TCCs' issues. Optionally, a board can also include issues whose `originatingGoverningStructure` is itself, to keep escalated issues visible where they started.
 
 ## 8. Escalation path
 
@@ -107,8 +109,11 @@ No "overseeing" plural list: a board queries issues whose `governingStructure` i
 - Type-chain merges (`typeChain`, `assignableRoles`, `issueTypes`) can become definitions once `traverse{}` is merged.
 - Method arguments follow mod's naming style: `anIssueType`, `anIssue`, `anOrganization`.
 
+## Decided
+
+- DCCs see machine faults only through their KPIs; the MCC owns them as issues (section 4).
+- Boards include the issues governed by the structures below them (section 7).
+
 ## Open
 
-1. Confirm that DCCs see machine faults only through their KPIs, not as issues they own (section 4).
-2. Confirm boards include the issues governed by the structures below them (section 7).
-3. mod: setting `definition` on a PropertyDescriptor should set `isDerived` to true automatically.
+1. mod: setting `definition` on a PropertyDescriptor should set `isDerived` to true automatically.
