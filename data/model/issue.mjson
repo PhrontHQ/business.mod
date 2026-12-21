@@ -3,7 +3,7 @@
         "prototype": "mod/core/meta/module-object-descriptor",
         "values": {
             "name": "Issue",
-            "description": "Something wrong that needs attention: a quality concern, an equipment fault, a safety incident. Kinds of issues (Quality concern > EOL concern > 'Door seal gap, LH front', a fault code) are Issues too, used as types (isType), the way quantity types are Quantities: an occurrence's type is its kind. A kind declares the severity, priority and resolution status values its occurrences can take; the closest kind declaring a list wins. Its existenceTimeRange is its lifetime: from detection to resolution, open-ended while unresolved; for a machine fault, its length is the downtime. Its originatingOrganization is where it happened, which doesn't change. Who does what on it (Assignee, Reviewer, Tester, Responsible party) are roles: kinds define them (IssueAssignableRole), occurrences record who held them and when (IssueRoleAssignment). assignee and responsibleParty are the current holders of those two roles. Escalating means assigning it to a governing structure (a control center, a review board) with an IssueEscalation; its board shows it while it, or a person in the organization it governs, is the assignee. Resolving it is a plan of tasks (resolutionTasks), usually created from a method template such as PDCA.",
+            "description": "Something wrong that needs attention: a quality concern, an equipment fault, a safety incident. Issue types (Quality concern > EOL concern > 'Door seal gap, LH front', a fault code) are Issues too, used as types (isType), the way quantity types are Quantities: an occurrence's type is its issue type. An issue type declares the severity, priority and resolution status values its occurrences can take; the closest issue type declaring a list wins. Its existenceTimeRange is its lifetime: from detection to resolution, open-ended while unresolved; for a machine fault, its length is the downtime. Its originatingOrganization is where it happened, which doesn't change. Who does what on it (Assignee, Reviewer, Tester, Responsible party) are roles: issue types define them (IssueAssignableRole), occurrences record who held them and when (IssueRoleAssignment). assignee and responsibleParty are the current holders of those two roles. It's filed on the governing structure whose pillar handles its issue type, found from where it happened (originatingGoverningStructure). Escalating means assigning it to a governing structure (a control center, a review board) with an IssueEscalation; governingStructure is then that structure, and a board shows the issues whose governingStructure is itself or a structure below it. Resolving it is a plan of tasks (resolutionTasks), usually created from a method template such as 4D or PDCA.",
             "propertyDescriptors": [
                 {
                     "@": "title"
@@ -181,7 +181,7 @@
             "isLocalizable": true,
             "isSearchable": true,
             "cardinality": 1,
-            "description": "User-facing title. On a kind: what it is, e.g. 'Door seal gap, LH front'. Occurrences usually leave it unset and show their kind's (type.title)."
+            "description": "User-facing title. On an issue type: what it is, e.g. 'Door seal gap, LH front'. Occurrences usually leave it unset and show their issue type's (type.title)."
         }
     },
     "code": {
@@ -191,7 +191,7 @@
             "valueType": "string",
             "isSearchable": true,
             "cardinality": 1,
-            "description": "The code the source system uses, mostly on kinds: a fault code (E-1234), a concern code. Unlike originId, not a primary key."
+            "description": "The code the source system uses, mostly on issue types: a fault code (E-1234), a concern code. Unlike originId, not a primary key."
         }
     },
     "type": {
@@ -204,7 +204,7 @@
                 "@": "root"
             },
             "inversePropertyName": "typeInstances",
-            "description": "The kind this issue is an occurrence of, or for a kind, the kind it specializes (EOL concern -> Quality concern). Unset only on root kinds."
+            "description": "The issue type this issue is an occurrence of, or for an issue type, the issue type it specializes (EOL concern -> Quality concern). Unset only on root issue types."
         }
     },
     "typeInstances": {
@@ -217,7 +217,7 @@
                 "@": "root"
             },
             "inversePropertyName": "type",
-            "description": "Occurrences of this kind, and kinds specializing it (subtypes are the ones with isType)."
+            "description": "Occurrences of this issue type, and issue types specializing it (subtypes are the ones with isType)."
         }
     },
     "typeChain": {
@@ -229,9 +229,8 @@
             "valueDescriptor": {
                 "@": "root"
             },
-            "isSerializable": false,
-            "readOnly": true,
-            "description": "Derived: type, its type, and so on up to the root kind. 'typeChain.has($kind)' is true for occurrences and subkinds of $kind, e.g. in a performanceValueConstraint."
+            "isDerived": true,
+            "description": "Derived: type, its type, and so on up to the root issue type. 'typeChain.has($issueType)' is true for occurrences and sub-types of $issueType, e.g. in a performanceValueConstraint."
         }
     },
     "subjects": {
@@ -269,7 +268,7 @@
                 "@": "OrganizationDescriptor"
             },
             "isSearchable": true,
-            "description": "Where the issue happened: the organization node (a work division), as fine as the source knows it, e.g. a team, a line or a station. A fact that doesn't change, unlike the assignee or the governing structures it's escalated to. It decides which governing structures' boards show the issue, and which column of a board shared by several departments (an MCC) it counts in. Kinds leave it unset. No inverse: Organization doesn't know about issues, so query issues by originatingOrganization."
+            "description": "Where the issue happened: the organization node (a work division), as fine as the source knows it, e.g. a team, a line or a station. A fact that doesn't change, unlike the assignee or the governing structures it's escalated to. It decides which governing structure the issue is filed on (originatingGoverningStructure), and which column of a board shared by several departments (an MCC) it counts in. Issue types leave it unset. No inverse: Organization doesn't know about issues, so query issues by originatingOrganization."
         }
     },
     "reportingParty": {
@@ -317,7 +316,7 @@
                 "@": "IssueAssignableRoleDescriptor"
             },
             "inversePropertyName": "issue",
-            "description": "Roles defined on this issue itself: usually on a kind (Quality concern: Assignee, Reviewer, Tester, Responsible party), sometimes on one occurrence."
+            "description": "Roles defined on this issue itself: usually on an issue type (Quality concern: Assignee, Reviewer, Tester, Responsible party), sometimes on one occurrence."
         }
     },
     "assignableRoles": {
@@ -329,8 +328,7 @@
             "valueDescriptor": {
                 "@": "IssueAssignableRoleDescriptor"
             },
-            "isSerializable": false,
-            "readOnly": true,
+            "isDerived": true,
             "description": "Derived: ownAssignableRoles merged along the type chain, keyed by Role. A role defined closer to the issue wins."
         }
     },
@@ -353,8 +351,7 @@
             "name": "roleHoldersByRole",
             "valueType": "object",
             "collectionValueType": "map",
-            "isSerializable": false,
-            "readOnly": true,
+            "isDerived": true,
             "description": "Derived Map<Role, IssueRoleAssignment[]>: current assignments (existenceTimeRange contains DataObject's date), sorted by ranking."
         }
     },
@@ -364,8 +361,7 @@
             "name": "assigneesByRole",
             "valueType": "object",
             "collectionValueType": "map",
-            "isSerializable": false,
-            "readOnly": true,
+            "isDerived": true,
             "description": "Derived Map<Role, Party[]>: the assignees of roleHoldersByRole."
         }
     },
@@ -378,9 +374,8 @@
             "valueDescriptor": {
                 "@": "PartyDescriptor"
             },
-            "isSerializable": false,
-            "readOnly": true,
-            "description": "Derived: the current holder of the Assignee role (identifier 'assignee'), the first by ranking. Unset when nobody holds it."
+            "isDerived": true,
+            "description": "Derived: the current holder of the Assignee role (identifier 'assignee'), the first by ranking: a person, or a governing structure when escalated. Unset when nobody holds it."
         }
     },
     "responsibleParty": {
@@ -392,9 +387,8 @@
             "valueDescriptor": {
                 "@": "PartyDescriptor"
             },
-            "isSerializable": false,
-            "readOnly": true,
-            "description": "Derived: the current holder of the Responsible party role (identifier 'responsibleParty'): the party the issue is charged to and counted for, e.g. Zone 3 or a supplier. Recharging ends one assignment and starts the next, so the history shows who was responsible when. Not where it was found: that's usually its kind (EOL, FCPA)."
+            "isDerived": true,
+            "description": "Derived: the current holder of the Responsible party role (identifier 'responsibleParty'): the party the issue is charged to and counted for, e.g. Zone 3 or a supplier. Recharging ends one assignment and starts the next, so the history shows who was responsible when. Not where it happened: that's originatingOrganization."
         }
     },
     "escalations": {
@@ -406,8 +400,7 @@
             "valueDescriptor": {
                 "@": "IssueEscalationDescriptor"
             },
-            "isSerializable": false,
-            "readOnly": true,
+            "isDerived": true,
             "description": "Derived: the IssueEscalations among roleHolders, in order: the escalation history."
         }
     },
@@ -420,8 +413,7 @@
             "valueDescriptor": {
                 "@": "IssueEscalationDescriptor"
             },
-            "isSerializable": false,
-            "readOnly": true,
+            "isDerived": true,
             "description": "Derived: the current escalation, if the current assignee was reached by one."
         }
     },
@@ -453,7 +445,7 @@
             "name": "ownPossibleSeverityValues",
             "valueType": "string",
             "cardinality": -1,
-            "description": "On kinds: the severity values its occurrences and subkinds can take, as stable keys (labels are translated separately), e.g. ['critical', 'major', 'minor'], most severe first. Order matters: it's the rank. Stored as text[]."
+            "description": "On issue types: the severity values its occurrences and sub-types can take, as stable keys (labels are translated separately), e.g. ['critical', 'major', 'minor'], most severe first. Order matters: it's the rank. Stored as text[]."
         }
     },
     "possibleSeverityValues": {
@@ -462,8 +454,7 @@
             "name": "possibleSeverityValues",
             "valueType": "string",
             "cardinality": -1,
-            "isSerializable": false,
-            "readOnly": true,
+            "isDerived": true,
             "description": "Derived: the closest ownPossibleSeverityValues along the type chain, starting with this issue. Not merged, so an ordered list stays ordered."
         }
     },
@@ -474,7 +465,7 @@
             "valueType": "string",
             "cardinality": 1,
             "isSearchable": true,
-            "description": "One of possibleSeverityValues, as a stable key. Reading it returns this issue's value, else its kind's (a fault code's default severity)."
+            "description": "One of possibleSeverityValues, as a stable key. Reading it returns this issue's value, else its issue type's (a fault code's default severity)."
         }
     },
     "ownPossiblePriorityValues": {
@@ -483,7 +474,7 @@
             "name": "ownPossiblePriorityValues",
             "valueType": "string",
             "cardinality": -1,
-            "description": "On kinds: the priority values its occurrences and subkinds can take, as stable keys (labels are translated separately), e.g. ['high', 'medium', 'low'], highest first. Order matters: it's the rank. Stored as text[]."
+            "description": "On issue types: the priority values its occurrences and sub-types can take, as stable keys (labels are translated separately), e.g. ['high', 'medium', 'low'], highest first. Order matters: it's the rank. Stored as text[]."
         }
     },
     "possiblePriorityValues": {
@@ -492,8 +483,7 @@
             "name": "possiblePriorityValues",
             "valueType": "string",
             "cardinality": -1,
-            "isSerializable": false,
-            "readOnly": true,
+            "isDerived": true,
             "description": "Derived: the closest ownPossiblePriorityValues along the type chain, starting with this issue. Not merged, so an ordered list stays ordered."
         }
     },
@@ -504,7 +494,7 @@
             "valueType": "string",
             "cardinality": 1,
             "isSearchable": true,
-            "description": "One of possiblePriorityValues, as a stable key. Reading it returns this issue's value, else its kind's (a fault code's default priority)."
+            "description": "One of possiblePriorityValues, as a stable key. Reading it returns this issue's value, else its issue type's (a fault code's default priority)."
         }
     },
     "ownPossibleResolutionStatusValues": {
@@ -513,7 +503,7 @@
             "name": "ownPossibleResolutionStatusValues",
             "valueType": "string",
             "cardinality": -1,
-            "description": "On kinds: the resolutionStatus values its occurrences and subkinds can take, as stable keys (labels are translated separately), in workflow order, e.g. ['open', 'contained', 'resolved', 'closed']. Order matters: it's the rank. Stored as text[]."
+            "description": "On issue types: the resolutionStatus values its occurrences and sub-types can take, as stable keys (labels are translated separately), in workflow order, e.g. ['open', 'contained', 'resolved', 'closed']. Order matters: it's the rank. Stored as text[]."
         }
     },
     "possibleResolutionStatusValues": {
@@ -522,8 +512,7 @@
             "name": "possibleResolutionStatusValues",
             "valueType": "string",
             "cardinality": -1,
-            "isSerializable": false,
-            "readOnly": true,
+            "isDerived": true,
             "description": "Derived: the closest ownPossibleResolutionStatusValues along the type chain, starting with this issue. Not merged, so an ordered list stays ordered."
         }
     },
@@ -534,7 +523,7 @@
             "valueType": "string",
             "cardinality": 1,
             "isSearchable": true,
-            "description": "One of possibleResolutionStatusValues, as a stable key. Reading it returns this issue's value, else its kind's (a fault code's default resolutionStatus)."
+            "description": "One of possibleResolutionStatusValues, as a stable key. Reading it returns this issue's value, else its issue type's (a fault code's default resolutionStatus)."
         }
     },
     "resolutionTasks": {
@@ -547,7 +536,7 @@
                 "@": "TaskDescriptor"
             },
             "inversePropertyName": "targetIssue",
-            "description": "The top-level tasks of the plan resolving this issue, e.g. a PDCA plan whose subtasks are its phases, containment (ICA) and permanent corrective actions (PCA) among them. Owned by the issue. Dates and estimates are read from them: the plan's planned end is the target date."
+            "description": "The top-level tasks of the plan resolving this issue, e.g. a 4D plan whose phases include containment (D2, ICA) and permanent corrective actions (D4, PCA), or a PDCA plan. Owned by the issue. Dates and estimates are read from them: the plan's planned end is the target date."
         }
     },
     "resolutionMethod": {
@@ -559,7 +548,7 @@
             "valueDescriptor": {
                 "@": "TaskDescriptor"
             },
-            "description": "The method template (a Task with isType, e.g. PDCA) resolution plans are created from. Usually set on kinds. Reading it returns this issue's value, else its kind's."
+            "description": "The method template (a Task with isType, e.g. 4D or PDCA) resolution plans are created from. Usually set on issue types. Reading it returns this issue's value, else its issue type's."
         }
     },
     "currentResolutionPhase": {
@@ -571,9 +560,8 @@
             "valueDescriptor": {
                 "@": "TaskDescriptor"
             },
-            "isSerializable": false,
-            "readOnly": true,
-            "description": "Derived: the first phase (subtask of the first resolution task, in execution order) that isn't completed, e.g. 'Do'. Its type is the template's phase, which gives the PDCA status."
+            "isDerived": true,
+            "description": "Derived: the first phase (subtask of the first resolution task, in execution order) that isn't completed, e.g. 'D2' or 'Do'. Its type is the template's phase, which gives the 4D or PDCA status."
         }
     },
     "attachments": {
@@ -602,7 +590,7 @@
         "prototype": "mod/core/meta/expression-validation-rule",
         "values": {
             "name": "severityAllowed",
-            "message": "The severity isn't one of the values its kind allows (possibleSeverityValues).",
+            "message": "The severity isn't one of the values its issue type allows (possibleSeverityValues).",
             "owner": {
                 "@": "root"
             },
@@ -624,7 +612,7 @@
         "prototype": "mod/core/meta/expression-validation-rule",
         "values": {
             "name": "priorityAllowed",
-            "message": "The priority isn't one of the values its kind allows (possiblePriorityValues).",
+            "message": "The priority isn't one of the values its issue type allows (possiblePriorityValues).",
             "owner": {
                 "@": "root"
             },
@@ -646,7 +634,7 @@
         "prototype": "mod/core/meta/expression-validation-rule",
         "values": {
             "name": "resolutionStatusAllowed",
-            "message": "The resolution status isn't one of the values its kind allows (possibleResolutionStatusValues).",
+            "message": "The resolution status isn't one of the values its issue type allows (possibleResolutionStatusValues).",
             "owner": {
                 "@": "root"
             },
@@ -724,5 +712,4 @@
             "expression": "isType || !originatingOrganization || originatingGoverningStructure.defined()"
         }
     }
-
 }
