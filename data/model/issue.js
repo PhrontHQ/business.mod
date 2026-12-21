@@ -13,46 +13,46 @@ const { Pillar } = require("./party/pillar");
  * Something wrong that needs attention: a quality concern, an equipment
  * fault, a safety incident.
  *
- * Kinds are Issues used as types (isType), like quantity types: Quality
- * concern > EOL concern > "Door seal gap, LH front". An occurrence's type is
- * its kind. business.mod seeds the root kinds, manufacturing.mod and ford.mod
- * their own, each with the values they need.
+ * Issue types are Issues used as types (isType), like quantity types:
+ * Quality concern > EOL concern > "Door seal gap, LH front". An issue's type
+ * is its issue type. business.mod seeds the root issue types,
+ * manufacturing.mod and ford.mod their own, each with the values they need.
  *
  * Naming, as in PerformanceIndicator: ownX is what this issue declares and x
  * is the closest declaration along the type chain (ownPossibleSeverityValues /
  * possibleSeverityValues). A single value (severity) returns the value stored
- * on this issue (_x), else its kind's.
+ * on this issue (_x), else its type's.
  *
  * Lifetime: existenceTimeRange (from DataObject), from detection to
  * resolution, open-ended while unresolved. For a machine fault its length is
  * the downtime.
- * 
+ *
  * Place: originatingOrganization, where it happened (a team, line or
  * station), as fine as the source knows it. Unlike the assignee, it doesn't
  * change when the issue is reassigned or escalated.
-
  *
- * Roles: kinds define them (ownAssignableRoles: Assignee, Reviewer, Tester,
- * Responsible party), merged along the type chain (assignableRoles);
- * occurrences record who held them and when (roleHolders). assignee and
+ * Roles: issue types define them (ownAssignableRoles: Assignee, Reviewer,
+ * Tester, Responsible party), merged along the type chain (assignableRoles);
+ * issues record who held them and when (roleHolders). assignee and
  * responsibleParty are the current holders of the roles with those
  * identifiers. Same shape as Party's roles, through the same helpers
  * (mod/data/model/role-assignment).
  *
- * Escalation: assigning the issue to a governing structure (a control center,
- * a review board), always with an IssueEscalation.  
- * Its originatingGoverningStructure is where it's filed, from where it
- * happened and its type; governingStructure is the assignee if escalated,
- * else that.
- * Consecutive structures must be on one branch
+ * Filing and escalation: originatingGoverningStructure is where the issue is
+ * filed, derived from where it happened and its type (the closest governing
+ * structure with a pillar handling it). Escalating assigns the issue to a
+ * governing structure (a control center, a review board), always with an
+ * IssueEscalation; governingStructure is that assignee while escalated, else
+ * originatingGoverningStructure. Each structure in the escalation path must be
+ * above or below the previous one, or govern one of the same organizations
  * (escalationPathCoherent). After arbitration, the structure assigns it up,
  * down, or back to a person.
  *
  * Resolution: resolutionTasks, a plan usually created from a method template
- * (resolutionMethod, e.g. PDCA); currentResolutionPhase is the first phase not
- * completed. Status is read from these rather than stored: assignment and
- * escalation history from roleHolders, phases from the tasks' execution time
- * ranges, closure from the end of existenceTimeRange.
+ * (resolutionMethod, e.g. PDCA or 4D); currentResolutionPhase is the first
+ * phase not completed. Status is read from these rather than stored:
+ * assignment and escalation history from roleHolders, phases from the tasks'
+ * execution time ranges, closure from the end of existenceTimeRange.
  *
  * @class Issue
  * @extends DataObject
@@ -60,11 +60,11 @@ const { Pillar } = require("./party/pillar");
 class Issue extends DataObject {
     static {
         Montage.defineProperties(this.prototype, {
-            /** @type {string} on kinds: what it is */
+            /** @type {string} on issue types: what it is */
             title: { value: undefined },
             /** @type {string} the source system's code, e.g. a fault code */
             code: { value: undefined },
-            /** @type {Issue} the kind */
+            /** @type {Issue} the issue type */
             type: { value: undefined },
             /** @type {DataObject[]} what it's about: vehicle, part, machine, person */
             subjects: { value: undefined },
@@ -78,7 +78,7 @@ class Issue extends DataObject {
             reportingChannel: { value: undefined },
             /** @type {Application} what it was reported with */
             reportingApplication: { value: undefined },
-            /** @type {IssueAssignableRole[]} roles defined on this issue, usually a kind */
+            /** @type {IssueAssignableRole[]} roles defined on this issue, usually an issue type */
             ownAssignableRoles: { value: undefined },
             /** @type {IssueRoleAssignment[]} full history */
             roleHolders: { value: undefined },
@@ -101,38 +101,40 @@ class Issue extends DataObject {
      * First value set along the type chain, starting with this issue.
      * @private
      */
-    _closestAlongTypeChain(propertyName, isSet = (value) => value !== undefined && value !== null) {
-        let current = this;
-        while (current) {
-            const value = current[propertyName];
+    _closestAlongTypeChain(propertyName, isSet = Issue._isSet) {
+        const visitedIssues = new Set();
+        let anIssue = this;
+        while (anIssue && !visitedIssues.has(anIssue)) {
+            visitedIssues.add(anIssue);
+            const value = anIssue[propertyName];
             if (isSet(value)) return value;
-            current = current.type;
+            anIssue = anIssue.type;
         }
         return undefined;
     }
 
     /**
-     * The value stored on this issue (_name), else its kind's.
+     * The value stored on this issue (_name), else its type's.
      * @private
      */
     _ownOrType(propertyName) {
-        const own = this["_" + propertyName];
+        const own = this[`_${propertyName}`];
         if (own !== undefined && own !== null) return own;
         return this.type ? this.type[propertyName] : undefined;
     }
 
     /**
-     * Kinds from this issue's type up to the root kind.
+     * Issue types from this issue's type up to the root issue type.
      * @type {Issue[]}
      */
     get typeChain() {
-        const chain = [];
-        let current = this.type;
-        while (current && !chain.includes(current)) {
-            chain.push(current);
-            current = current.type;
+        const visitedIssueTypes = new Set();
+        let anIssueType = this.type;
+        while (anIssueType && !visitedIssueTypes.has(anIssueType)) {
+            visitedIssueTypes.add(anIssueType);
+            anIssueType = anIssueType.type;
         }
-        return chain;
+        return Array.from(visitedIssueTypes);
     }
 
     /* ------------------------------------------------------------------ */
@@ -164,23 +166,23 @@ class Issue extends DataObject {
 
     /** @type {Map<Role, Party[]>} */
     get assigneesByRole() {
-        const map = new Map();
-        for (const [role, assignments] of this.roleHoldersByRole) {
-            map.set(role, assignments.map((assignment) => assignment.assignee));
+        const assigneesByRole = new Map();
+        for (const [aRole, assignments] of this.roleHoldersByRole) {
+            assigneesByRole.set(aRole, assignments.map((anAssignment) => anAssignment.assignee));
         }
-        return map;
+        return assigneesByRole;
     }
 
     /**
      * Current holders of the Role with this identifier, sorted by ranking.
-     * @param {string} identifier e.g. "reviewer"
+     * @param {string} anIdentifier e.g. "reviewer"
      * @returns {Party[]}
      */
-    currentHoldersOfRoleWithIdentifier(identifier) {
-        for (const [role, assignees] of this.assigneesByRole) {
-            if (role && role.identifier === identifier) return assignees;
+    currentHoldersOfRoleWithIdentifier(anIdentifier) {
+        for (const [aRole, assignees] of this.assigneesByRole) {
+            if (aRole && aRole.identifier === anIdentifier) return assignees;
         }
-        return [];
+        return Issue._emptyArray;
     }
 
     /** @type {Party|undefined} the current Assignee */
@@ -195,14 +197,17 @@ class Issue extends DataObject {
 
     /** @type {IssueEscalation[]} the escalation history, in order */
     get escalations() {
-        return (this.roleHolders || [])
-            .filter((assignment) => assignment.isEscalation)
-            .sort((a, b) => beginOf(a) - beginOf(b));
+        const roleHolders = this.roleHolders;
+        if (!roleHolders) return Issue._emptyArray;
+        // filter() returns a new array, so sorting it in place is safe.
+        return roleHolders
+            .filter((anAssignment) => anAssignment.isEscalation)
+            .sort((anAssignment, anotherAssignment) => beginOf(anAssignment) - beginOf(anotherAssignment));
     }
 
     /** @type {IssueEscalation|undefined} */
     get currentEscalation() {
-        return this.escalations.find((escalation) => escalation.isCurrent);
+        return this.escalations.find((anEscalation) => anEscalation.isCurrent);
     }
 
     /**
@@ -250,7 +255,7 @@ class Issue extends DataObject {
     /* Resolution                                                          */
     /* ------------------------------------------------------------------ */
 
-    /** @type {Task} method template; this issue's, else its kind's */
+    /** @type {Task} method template; this issue's, else its type's */
     get resolutionMethod() {
         return this._ownOrType("resolutionMethod");
     }
@@ -264,11 +269,21 @@ class Issue extends DataObject {
      * @type {Task|undefined}
      */
     get currentResolutionPhase() {
-        const plan = (this.resolutionTasks || [])[0];
-        if (!plan) return undefined;
-        const position = (task) => task.executionSequencePosition ?? task.plannedExecutionSequencePosition ?? Infinity;
-        const phases = (plan.subtasks || []).slice().sort((a, b) => position(a) - position(b));
-        return phases.find((phase) => !phase.isCompleted);
+        const resolutionTasks = this.resolutionTasks;
+        const aPlan = resolutionTasks && resolutionTasks[0];
+        const phases = aPlan && aPlan.subtasks;
+        if (!phases || phases.length === 0) return undefined;
+        let currentPhase;
+        let currentPosition = Infinity;
+        for (const aPhase of phases) {
+            if (aPhase.isCompleted) continue;
+            const aPosition = Issue._executionPosition(aPhase);
+            if (!currentPhase || aPosition < currentPosition) {
+                currentPhase = aPhase;
+                currentPosition = aPosition;
+            }
+        }
+        return currentPhase;
     }
 
     /* ------------------------------------------------------------------ */
@@ -277,27 +292,27 @@ class Issue extends DataObject {
 
     /** @type {string[]} */
     get possibleSeverityValues() {
-        return this._closestAlongTypeChain("ownPossibleSeverityValues", Issue._isNonEmptyArray) || [];
+        return this._closestAlongTypeChain("ownPossibleSeverityValues", Issue._isNonEmptyArray) || Issue._emptyArray;
     }
 
     /** @type {string[]} */
     get possiblePriorityValues() {
-        return this._closestAlongTypeChain("ownPossiblePriorityValues", Issue._isNonEmptyArray) || [];
+        return this._closestAlongTypeChain("ownPossiblePriorityValues", Issue._isNonEmptyArray) || Issue._emptyArray;
     }
 
     /** @type {string[]} */
     get possibleResolutionStatusValues() {
-        return this._closestAlongTypeChain("ownPossibleResolutionStatusValues", Issue._isNonEmptyArray) || [];
+        return this._closestAlongTypeChain("ownPossibleResolutionStatusValues", Issue._isNonEmptyArray) || Issue._emptyArray;
     }
 
     /* ------------------------------------------------------------------ */
-    /* This issue's value, else its kind's                                 */
+    /* This issue's value, else its type's                                 */
     /* ------------------------------------------------------------------ */
 
     /*
      * WARNING: same caveat as PerformanceIndicator's accessors: mod's
      * DataTrigger compares and reports what the getter returns, not _x, so
-     * clearing an override reports the kind's value as the new one, and saving
+     * clearing an override reports the type's value as the new one, and saving
      * could store a looked-up value as this issue's own (proposal 6, § 6.12).
      */
 
@@ -335,18 +350,24 @@ class Issue extends DataObject {
      * @type {Role[]}
      */
     get overfilledRoles() {
-        const byAssignableRole = new Map();
-        for (const assignment of this.roleHolders || []) {
-            const assignableRole = assignment.assignableRole;
-            if (!assignableRole) continue;
-            if (!byAssignableRole.has(assignableRole)) byAssignableRole.set(assignableRole, []);
-            byAssignableRole.get(assignableRole).push(assignment);
+        const roleHolders = this.roleHolders;
+        if (!roleHolders) return Issue._emptyArray;
+        const assignmentsByAssignableRole = new Map();
+        for (const anAssignment of roleHolders) {
+            const anAssignableRole = anAssignment.assignableRole;
+            if (!anAssignableRole) continue;
+            let assignments = assignmentsByAssignableRole.get(anAssignableRole);
+            if (!assignments) {
+                assignments = [];
+                assignmentsByAssignableRole.set(anAssignableRole, assignments);
+            }
+            assignments.push(anAssignment);
         }
-        const overfilled = [];
-        for (const [assignableRole, assignments] of byAssignableRole) {
-            if (maximumOverlap(assignments) > assignableRole.maximumParticipants) overfilled.push(assignableRole.role);
+        const overfilledRoles = [];
+        for (const [anAssignableRole, assignments] of assignmentsByAssignableRole) {
+            if (maximumOverlap(assignments) > anAssignableRole.maximumParticipants) overfilledRoles.push(anAssignableRole.role);
         }
-        return overfilled;
+        return overfilledRoles;
     }
 
     /**
@@ -357,20 +378,34 @@ class Issue extends DataObject {
      * @type {boolean}
      */
     get isEscalationPathCoherent() {
-        const structures = (this.roleHolders || [])
-            .filter((assignment) => assignment.role && assignment.role.identifier === Issue.assigneeRoleIdentifier)
-            .filter((assignment) => assignment.assignee instanceof OrganizationGoverningStructure)
-            .sort((a, b) => beginOf(a) - beginOf(b))
-            .map((assignment) => assignment.assignee);
-        for (let i = 1; i < structures.length; i++) {
-            if (!isValidEscalationStep(structures[i - 1], structures[i])) return false;
+        const roleHolders = this.roleHolders;
+        if (!roleHolders) return true;
+        const structureAssignments = roleHolders.filter((anAssignment) =>
+            anAssignment.role &&
+            anAssignment.role.identifier === Issue.assigneeRoleIdentifier &&
+            anAssignment.assignee instanceof OrganizationGoverningStructure
+        );
+        // filter() returns a new array, so sorting it in place is safe.
+        structureAssignments.sort((anAssignment, anotherAssignment) => beginOf(anAssignment) - beginOf(anotherAssignment));
+        for (let i = 1; i < structureAssignments.length; i++) {
+            if (!isValidEscalationStep(structureAssignments[i - 1].assignee, structureAssignments[i].assignee)) return false;
         }
         return true;
     }
 
     /** @private */
+    static _isSet(value) {
+        return value !== undefined && value !== null;
+    }
+
+    /** @private */
     static _isNonEmptyArray(value) {
         return Array.isArray(value) && value.length > 0;
+    }
+
+    /** @private a task's position in execution order, Infinity if unknown */
+    static _executionPosition(aTask) {
+        return aTask.executionSequencePosition ?? aTask.plannedExecutionSequencePosition ?? Infinity;
     }
 
     /** @private true if one of aGoverningStructure's pillars handles anIssueType */
@@ -380,15 +415,17 @@ class Issue extends DataObject {
         }
         return false;
     }
-
 }
 
 /**
  * Identifiers of the seeded Roles behind assignee and responsibleParty
- * (business.mod/data/instance/role/main.mjson).
+ * (mod/data/instance/party/role/assignee.mjson and responsible-party.mjson;
+ * same values as mod's Role.Identifier).
  */
 Issue.assigneeRoleIdentifier = "assignee";
 Issue.responsiblePartyRoleIdentifier = "responsibleParty";
+
+/** @private shared, so getters with nothing to return don't allocate */
 Issue._emptyArray = Object.freeze([]);
 
 exports.Issue = Issue;
