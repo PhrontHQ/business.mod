@@ -38,7 +38,7 @@
             ],
             "isType": true,
             "type": {"@": "pillar"},
-            "keyPerformanceIndicators": [
+            "ownKeyPerformanceIndicators": [
                 {"@": "safety_dartCases"},
                 {"@": "safety_ltc"},
                 {"@": "safety_nearMiss"}
@@ -82,7 +82,7 @@
             ],
             "isType": true,
             "type": {"@": "pillar"},
-            "keyPerformanceIndicators": []
+            "ownKeyPerformanceIndicators": []
         }
     },
     "delivery": {
@@ -95,7 +95,7 @@
             ],
             "isType": true,
             "type": {"@": "pillar"},
-            "keyPerformanceIndicators": []
+            "ownKeyPerformanceIndicators": []
         }
     },
     "cost": {
@@ -108,7 +108,7 @@
             ],
             "isType": true,
             "type": {"@": "pillar"},
-            "keyPerformanceIndicators": [
+            "ownKeyPerformanceIndicators": [
                 {"@": "cost_costRecoveries"}
             ]
         }
@@ -132,7 +132,7 @@
             ],
             "isType": true,
             "type": {"@": "pillar"},
-            "keyPerformanceIndicators": [
+            "ownKeyPerformanceIndicators": [
                 {"@": "people_awol"},
                 {"@": "people_excusedabsence"},
                 {"@": "people_vacation"}
@@ -176,7 +176,7 @@
             ],
             "isType": true,
             "type": {"@": "pillar"},
-            "keyPerformanceIndicators": []
+            "ownKeyPerformanceIndicators": []
         }
     },
     "environment": {
@@ -189,7 +189,7 @@
             ],
             "isType": true,
             "type": {"@": "pillar"},
-            "keyPerformanceIndicators": []
+            "ownKeyPerformanceIndicators": []
         }
     },
     "innovation": {
