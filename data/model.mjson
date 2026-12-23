@@ -29,6 +29,7 @@
             {"@": "WorkTeamMembership"},
             {"@": "partyPartyRelationship"},
             {"@": "organization"},
+            {"@": "OrganizationGoverningStructure"},
             {"@": "person"},
             {"@": "resource"},
             {"@": "personal-relationship"},
@@ -174,6 +175,10 @@
 
     "organization": {
         "object": "./model/party/organization.mjson"
+    },
+
+    "OrganizationGoverningStructure": {
+        "object": "./model/party/organization-governing-structure.mjson"
     },
 
     "party": {
