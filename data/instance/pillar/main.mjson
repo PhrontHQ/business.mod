@@ -20,6 +20,9 @@
     "performance_indicators": {
         "object": "data/instance/performance-indicator/main.mjson"
     },
+    "issueTypes": {
+        "object": "data/instance/issue/main.mjson"
+    },
     "pillar": {
         "prototype": "data/model/party/pillar",
         "values": {
@@ -38,6 +41,7 @@
             ],
             "isType": true,
             "type": {"@": "pillar"},
+            "ownIssueTypes": {"=": "[@issueTypes.safetyIncident]"},
             "ownKeyPerformanceIndicators": [
                 {"@": "safety_dartCases"},
                 {"@": "safety_ltc"},
