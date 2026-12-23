@@ -108,7 +108,55 @@
             "ownSupportedUnits": {
                 "=": "[@unitsByIdentifier.perTwoHundredThousandHours]"
             },
-            "description": "The number of cases where one or more working days is lost due to work-related injury/illness per 200,000 hours worked."
+            "ownVariables": [
+                {
+                    "@": "ltcr_lostTimeCases"
+                },
+                {
+                    "@": "ltcr_hoursWorked"
+                }
+            ],
+            "formula": "$lostTimeCases.canonicalValue / $hoursWorked.canonicalValue",
+            "successCriteria": {
+                "@": "atMostPerformanceTarget"
+            },
+            "description": "The number of cases where one or more working days is lost due to work-related injury/illness per 200,000 hours worked. To consolidate, sum the cases and the hours worked, then apply the formula: rates can't be added or averaged."
+        }
+    },
+    "ltcr_lostTimeCases": {
+        "prototype": "mod/data/model/performance-indicator-variable",
+        "values": {
+            "uniqueId": "01a2a3d3-7121-7ee6-b6a0-69bc2616b866",
+            "identifier": "lostTimeCases",
+            "name": "Lost Time Cases",
+            "quantityType": {
+                "=": "@modQuantityTypesByIdentifier.count"
+            },
+            "ownSupportedUnits": {
+                "=": "[@modUnitsByIdentifier.count]"
+            },
+            "description": "Number of lost time cases, as in Lost Time Cases (LTC)."
+        }
+    },
+    "ltcr_hoursWorked": {
+        "prototype": "mod/data/model/performance-indicator-variable",
+        "values": {
+            "uniqueId": "01a2a3d3-7122-7854-a5e6-2a8db767eac4",
+            "identifier": "hoursWorked",
+            "name": "Hours Worked",
+            "quantityType": {
+                "=": "@modQuantityTypesByIdentifier.time"
+            },
+            "ownSupportedUnits": {
+                "=": "[@modUnitsByIdentifier.hour]"
+            },
+            "description": "Total hours worked, as in Total Hours Worked."
+        }
+    },
+    "atMostPerformanceTarget": {
+        "prototype": "mod/core/criteria",
+        "values": {
+            "expression": "performance <= performanceTarget"
         }
     },
     "rolling12MonthLtcr": {
