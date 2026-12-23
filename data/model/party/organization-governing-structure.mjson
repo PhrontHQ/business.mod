@@ -1,0 +1,62 @@
+{
+    "root": {
+        "object": "mod/data/model/party/organization-governing-structure.mjson",
+        "values": {
+            "propertyDescriptors": [
+                {
+                    "@": "standardPillarTypes"
+                },
+                {
+                    "@": "standardPillars"
+                },
+                {
+                    "@": "additionalPillars"
+                }
+            ]
+        }
+    },
+    "OrganizationGoverningStructurePrototype": {
+        "object": "./organization-governing-structure"
+    },
+    "PillarDescriptor": {
+        "object": "./pillar.mjson"
+    },
+    "standardPillarTypes": {
+        "prototype": "mod/core/meta/property-descriptor",
+        "values": {
+            "name": "standardPillarTypes",
+            "valueType": "array",
+            "cardinality": -1,
+            "valueDescriptor": {
+                "@": "PillarDescriptor"
+            },
+            "description": "The pillar types (Pillars with isType) this governing structure treats as standard, in the order its board shows them. Usually set on a type, e.g. Department Control Center: Safety, Quality, Delivery, Cost, People, Maintenance. Reading it returns this structure's own list if it has one, else its type's: the closest list replaces the others, it isn't merged with them. No inverse: being standard is the governing structure's choice, not a property of the pillar."
+        }
+    },
+    "standardPillars": {
+        "prototype": "mod/core/meta/property-descriptor",
+        "values": {
+            "name": "standardPillars",
+            "valueType": "array",
+            "cardinality": -1,
+            "valueDescriptor": {
+                "@": "PillarDescriptor"
+            },
+            "isDerived": true,
+            "description": "Derived, in code: this governing structure's pillars that are, or whose type is or specializes, one of standardPillarTypes, in the order of standardPillarTypes."
+        }
+    },
+    "additionalPillars": {
+        "prototype": "mod/core/meta/property-descriptor",
+        "values": {
+            "name": "additionalPillars",
+            "valueType": "array",
+            "cardinality": -1,
+            "valueDescriptor": {
+                "@": "PillarDescriptor"
+            },
+            "isDerived": true,
+            "description": "Derived, in code: this governing structure's pillars that aren't in standardPillars, e.g. Launch or Environment. All of them when it has no standardPillarTypes."
+        }
+    }
+}
