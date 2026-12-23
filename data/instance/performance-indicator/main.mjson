@@ -39,6 +39,9 @@
             }
         }
     },
+    "performanceTargetCriteria": {
+        "object": "mod/data/instance/performance-indicator/criteria.mjson"
+    },
     "modQuantityTypesByIdentifier": {
         "object": "mod/data/instance/quantity/main.mjson"
     },
@@ -118,7 +121,7 @@
             ],
             "formula": "$lostTimeCases.canonicalValue / $hoursWorked.canonicalValue",
             "successCriteria": {
-                "@": "atMostPerformanceTarget"
+                "=": "@performanceTargetCriteria.atMostPerformanceTarget"
             },
             "description": "The number of cases where one or more working days is lost due to work-related injury/illness per 200,000 hours worked. To consolidate, sum the cases and the hours worked, then apply the formula: rates can't be added or averaged."
         }
@@ -151,12 +154,6 @@
                 "=": "[@modUnitsByIdentifier.hour]"
             },
             "description": "Total hours worked, as in Total Hours Worked."
-        }
-    },
-    "atMostPerformanceTarget": {
-        "prototype": "mod/core/criteria",
-        "values": {
-            "expression": "performance <= performanceTarget"
         }
     },
     "rolling12MonthLtcr": {
